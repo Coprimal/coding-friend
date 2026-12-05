@@ -656,6 +656,8 @@ for e in plistlib.loads(sys.stdin.buffer.read()).get("system-entities", []):
   gh release -R "$REPO_SLUG" upload "$LATEST_TAG" "$ASSET_DIR/latest.json" --clobber
   LATEST_UPLOADED=1
   check_endpoint "$ENDPOINT" "$version" || die "the updater endpoint does not serve version $version"
+  # Every asset is on GitHub now; on any failure above the folder stays for the recovery steps.
+  rm -rf "$work_dir"
 
   echo ""
   echo "Released $TAG: https://github.com/$REPO_SLUG/releases/tag/$TAG"
