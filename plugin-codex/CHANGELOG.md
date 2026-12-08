@@ -2,6 +2,10 @@
 
 > CLI changelog: `[cli/CHANGELOG.md](../cli/CHANGELOG.md)`
 
+## v0.47.8 (2026-12-07)
+
+- Fix skills stopping at Step 0 with `Shell command permission check failed ... This command requires approval` in default permission mode: every skill now pre-approves its own `load-custom-guide.sh` call in `allowed-tools`, so no allow rule is needed and it keeps working across plugin updates. `$cf-later` also pre-approves its temp-file and capture steps, and `capture-later.sh` accepts a checked `--input-dir`. If it still happens on an older plugin, `cf-help` and the website list a one-time rule [#64c04840](https://github.com/Coprimal/coding-friend/commit/64c04840)
+
 ## v0.47.7 (2026-11-21)
 
 - `cf-plan` can create a branch named after the plan before implementing: add `--branch` (or set `planBranch: true`), `--no-branch` forces it off for one run. The branch is recorded in the plan frontmatter as `branch:`, `cf-plan-resume` switches back to it, per-phase reviews cover only the uncommitted work, and nothing is merged, pushed or deleted for you [#e5e1977e](https://github.com/Coprimal/coding-friend/commit/e5e1977e)
