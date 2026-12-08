@@ -6,7 +6,7 @@ description: >
   module", "why is this done this way?". Unlike /cf-research, one answer.
 disable-model-invocation: true
 created: 2026-02-20
-updated: 2026-11-07
+updated: 2026-12-07
 model: sonnet
 ---
 

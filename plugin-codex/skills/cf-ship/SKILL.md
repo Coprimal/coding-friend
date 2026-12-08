@@ -4,7 +4,7 @@ description: >
   Verify, commit, push, and create a PR. Triggers: "ship it", "push and create PR", "let's
   ship", "create a PR", "open a pull request", "ready to merge". Supports --dry-run.
 created: 2026-02-17
-updated: 2026-11-07
+updated: 2026-12-07
 ---
 
 # $cf-ship

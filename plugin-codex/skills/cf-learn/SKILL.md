@@ -9,7 +9,7 @@ description: >
   fixes, routine operations, or knowledge that belongs in project memory rather
   than learning notes (use $cf-remember).
 created: 2026-02-17
-updated: 2026-11-02
+updated: 2026-12-07
 ---
 
 # $cf-learn

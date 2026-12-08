@@ -7,8 +7,10 @@ description: >
 user-invocable: true
 argument-hint: "[--user <name>] [--n-commits <N>]"
 model: sonnet
+allowed-tools:
+  ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-warm)']
 created: 2026-03-31
-updated: 2026-09-09
+updated: 2026-12-07
 state: beta
 ---
 

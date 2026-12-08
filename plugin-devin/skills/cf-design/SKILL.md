@@ -6,7 +6,7 @@ description: >
   Triggers: "make it look like", "update the styling", "redesign this", "match the
   existing style", "add a dark mode", "make it more minimal".
 created: 2026-04-30
-updated: 2026-09-09
+updated: 2026-12-07
 state: beta
 ---
 

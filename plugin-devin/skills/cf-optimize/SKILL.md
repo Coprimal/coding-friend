@@ -10,7 +10,7 @@ description: >
 user-invocable: true
 argument-hint: "[target to optimize]"
 created: 2026-02-20
-updated: 2026-09-09
+updated: 2026-12-07
 model: opus
 ---
 

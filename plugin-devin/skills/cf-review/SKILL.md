@@ -11,7 +11,7 @@ description: >
   findings, --commit also commits (config: review.fix, review.commit).
 user-invocable: true
 created: 2026-02-17
-updated: 2026-11-16
+updated: 2026-12-07
 model: opus
 ---
 

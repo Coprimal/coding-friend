@@ -38,14 +38,19 @@ function stripClaudeSkillFrontmatter(input) {
   const match = input.match(/^---\n([\s\S]*?)\n---\n?/);
   if (!match) return input;
 
+  // A stripped key's indented continuation lines (e.g. a multi-line
+  // `allowed-tools` list) go with it.
+  let skipping = false;
   const filtered = match[1]
     .split("\n")
-    .filter(
-      (line) =>
-        !/^(?:model|allowed-tools|user-invocable|disable-model-invocation|argument-hint|context|agent):/.test(
+    .filter((line) => {
+      if (skipping && /^\s/.test(line)) return false;
+      skipping =
+        /^(?:model|allowed-tools|user-invocable|disable-model-invocation|argument-hint|context|agent):/.test(
           line,
-        ),
-    )
+        );
+      return !skipping;
+    })
     .join("\n");
   return `---\n${filtered}\n---\n${input.slice(match[0].length)}`;
 }

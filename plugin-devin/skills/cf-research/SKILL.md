@@ -6,7 +6,7 @@ description: >
   practices for", "deep dive into", "study this technology".
 disable-model-invocation: true
 created: 2026-02-19
-updated: 2026-09-09
+updated: 2026-12-07
 ---
 
 # /cf-research

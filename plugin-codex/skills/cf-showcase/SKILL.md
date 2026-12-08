@@ -9,7 +9,7 @@ description: >
   video", "launch video", "poster for this project", "make a banner for the README",
   "showcase this project".
 created: 2026-09-27
-updated: 2026-11-07
+updated: 2026-12-07
 state: beta
 ---
 

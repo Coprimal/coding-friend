@@ -8,7 +8,7 @@ description: >
 disable-model-invocation: true
 model: sonnet
 created: 2026-07-04
-updated: 2026-09-09
+updated: 2026-12-07
 ---
 
 # /cf-checkpoint

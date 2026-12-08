@@ -6,8 +6,12 @@ description: >
   "restore conversation context". First word is the slug; `--recap` prints a summary. Does
   NOT create checkpoints (use /cf-checkpoint).
 disable-model-invocation: true
+allowed-tools:
+  [
+    'Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-checkpoint-from)',
+  ]
 created: 2026-07-04
-updated: 2026-09-09
+updated: 2026-12-07
 ---
 
 # /cf-checkpoint-from

@@ -7,9 +7,14 @@ description: >
   another machine", "sync this session", "bookmark this session".
 disable-model-invocation: true
 model: haiku
-allowed-tools: [Bash(cf session save *), Bash(cf session list *)]
+allowed-tools:
+  [
+    Bash(cf session save *),
+    Bash(cf session list *),
+    'Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-session)',
+  ]
 created: 2026-03-05
-updated: 2026-11-04
+updated: 2026-12-07
 state: beta
 ---
 

@@ -8,8 +8,10 @@ description: >
   multi-file work that needs sequencing. SKIP — a single obvious edit, a reported
   bug (use cf-fix), deciding whether to build at all (use /cf-advise), or resuming
   an existing plan (use /cf-plan-resume).
+allowed-tools:
+  ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-plan)']
 created: 2026-02-17
-updated: 2026-11-20
+updated: 2026-12-07
 model: inherit
 ---
 

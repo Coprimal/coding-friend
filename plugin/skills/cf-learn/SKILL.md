@@ -10,8 +10,10 @@ description: >
   than learning notes (use /cf-remember).
 user-invocable: true
 argument-hint: "[optional: specific topic or focus area to extract]"
+allowed-tools:
+  ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-learn)']
 created: 2026-02-17
-updated: 2026-11-02
+updated: 2026-12-07
 model: sonnet
 ---
 

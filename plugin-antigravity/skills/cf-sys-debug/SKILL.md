@@ -9,7 +9,7 @@ description: >
   once a fix has already failed. SKIP — trivial typos, one-line fixes, obvious
   config errors, or first-time simple bugs (use cf-fix).
 created: 2026-02-17
-updated: 2026-09-09
+updated: 2026-12-07
 disable-slash-command: true
 ---
 

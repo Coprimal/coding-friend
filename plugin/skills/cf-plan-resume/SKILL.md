@@ -4,8 +4,10 @@ description: >
   Resume an existing /cf-plan from where execution last stopped. Triggers: "resume the
   plan", "continue the plan", "pick up where we left off", "finish the plan", "resume
   <slug>". Requires a plan under docs/plans/. Does NOT create new plans (use /cf-plan).
+allowed-tools:
+  ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-plan-resume)']
 created: 2026-07-04
-updated: 2026-11-20
+updated: 2026-12-07
 ---
 
 # /cf-plan-resume

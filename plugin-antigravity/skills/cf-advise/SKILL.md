@@ -6,7 +6,7 @@ description: >
   decide between A and B", "am I overthinking this", "what would you recommend", "pros and
   cons of". Unlike /cf-plan (builds) or /cf-ask (looks up code), this only advises.
 created: 2026-07-23
-updated: 2026-09-09
+updated: 2026-12-07
 ---
 
 # /cf-advise

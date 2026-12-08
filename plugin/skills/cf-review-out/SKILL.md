@@ -7,8 +7,10 @@ description: >
 user-invocable: true
 argument-hint: "[optional: label, e.g. fix-auth-bypass]"
 model: sonnet
+allowed-tools:
+  ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-review-out)']
 created: 2026-03-23
-updated: 2026-11-16
+updated: 2026-12-07
 ---
 
 # /cf-review-out

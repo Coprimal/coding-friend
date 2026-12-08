@@ -10,7 +10,7 @@ description: >
   (use $cf-ask), and formatting-only changes. --fix applies Critical/Important
   findings, --commit also commits (config: review.fix, review.commit).
 created: 2026-02-17
-updated: 2026-11-16
+updated: 2026-12-07
 ---
 
 # $cf-review

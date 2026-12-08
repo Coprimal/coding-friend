@@ -8,8 +8,10 @@ description: >
   stack trace or error message. SKIP — new features (use cf-plan or cf-tdd),
   performance complaints (use cf-optimize), and recurring or hard-to-reproduce
   bugs after a failed fix (use cf-sys-debug).
+allowed-tools:
+  ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-fix)']
 created: 2026-02-17
-updated: 2026-09-26
+updated: 2026-12-07
 ---
 
 # /cf-fix

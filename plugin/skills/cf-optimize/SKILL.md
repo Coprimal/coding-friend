@@ -9,8 +9,10 @@ description: >
   correctness bugs that are not performance-related (use cf-fix).
 user-invocable: true
 argument-hint: "[target to optimize]"
+allowed-tools:
+  ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-optimize)']
 created: 2026-02-20
-updated: 2026-09-09
+updated: 2026-12-07
 model: opus
 ---
 

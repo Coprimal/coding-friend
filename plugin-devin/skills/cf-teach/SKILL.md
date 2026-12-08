@@ -8,7 +8,7 @@ user-invocable: true
 argument-hint: "[optional: topic or specific task to explain]"
 model: sonnet
 created: 2026-03-30
-updated: 2026-09-09
+updated: 2026-12-07
 ---
 
 # /cf-teach

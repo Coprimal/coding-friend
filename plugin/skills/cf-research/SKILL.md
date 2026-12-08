@@ -5,8 +5,10 @@ description: >
   "look into this library", "investigate how X works", "compare these options", "best
   practices for", "deep dive into", "study this technology".
 disable-model-invocation: true
+allowed-tools:
+  ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-research)']
 created: 2026-02-19
-updated: 2026-09-09
+updated: 2026-12-07
 ---
 
 # /cf-research

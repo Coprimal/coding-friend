@@ -7,8 +7,10 @@ description: >
   chat) or /cf-remember (project facts). Slash-only — does NOT auto-invoke.
 disable-model-invocation: true
 model: sonnet
+allowed-tools:
+  ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-checkpoint)']
 created: 2026-07-04
-updated: 2026-09-09
+updated: 2026-12-07
 ---
 
 # /cf-checkpoint

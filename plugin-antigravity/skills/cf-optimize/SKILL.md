@@ -8,7 +8,7 @@ description: >
   numbers to prove it. SKIP — minor refactors, readability or style changes, and
   correctness bugs that are not performance-related (use cf-fix).
 created: 2026-02-20
-updated: 2026-09-09
+updated: 2026-12-07
 ---
 
 # /cf-optimize

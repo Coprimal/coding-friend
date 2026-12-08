@@ -3,7 +3,7 @@ name: cf-plan-review
 description: >
   Review a saved $cf-plan folder with a fresh reviewer before implementing; triggers "review the plan", "plan review", "second opinion on the plan", "check the plan before implementing", "cf-plan-review"; --fix/--inline (or config planReviewFix) applies Critical/Important findings without asking and re-reviews until clean, --no-fix forces off; does NOT review code (use $cf-review).
 created: 2026-09-05
-updated: 2026-11-16
+updated: 2026-12-07
 ---
 
 # $cf-plan-review

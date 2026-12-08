@@ -341,6 +341,12 @@ Example — `.coding-friend/skills/cf-commit-custom/SKILL.md`:
 
 The next time you run `/cf-commit`, that guide is loaded. No `/clear` needed.
 
+On Claude Code, the loader runs while the skill loads, before Claude's turn, so Claude Code never shows a prompt for it. Each skill pre-approves its own loader command in its `allowed-tools`, so no rule is needed. If a skill stops with `Shell command permission check failed for pattern "…load-custom-guide.sh…"`, a `deny` or `ask` rule matches that command. On an older plugin version, update the plugin, or add this rule once (it covers every version). Replace `<config-dir>` with your Claude config dir as an absolute path: `/Users/<you>/.claude` on macOS, `/home/<you>/.claude` on Linux, or the value of `$CLAUDE_CONFIG_DIR`.
+
+```text
+Bash(bash "<config-dir>/plugins/cache/coding-friend-marketplace/coding-friend/*/lib/load-custom-guide.sh" cf-*)
+```
+
 ## ⚙️ Config
 
 You have two config files. Global is `~/.coding-friend/config.json`. Project is `.coding-friend/config.json` — local overrides global per field.

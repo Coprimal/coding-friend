@@ -5,7 +5,7 @@ description: >
   offers to fix. Triggers: "review in", "collect review", "check review results",
   "cf-review-in", "import review".
 created: 2026-03-23
-updated: 2026-09-16
+updated: 2026-12-07
 ---
 
 # /cf-review-in

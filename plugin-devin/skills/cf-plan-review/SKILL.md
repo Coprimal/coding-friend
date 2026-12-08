@@ -6,7 +6,7 @@ user-invocable: true
 argument-hint: "[plan] [--fix|--inline|--no-fix] [--codex|--claude|--cursor|--grok]"
 model: opus
 created: 2026-09-05
-updated: 2026-11-16
+updated: 2026-12-07
 ---
 
 # /cf-plan-review

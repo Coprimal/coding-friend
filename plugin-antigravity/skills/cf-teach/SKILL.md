@@ -5,7 +5,7 @@ description: >
   (approach, alternatives, tradeoffs, pitfalls, lessons). Unlike /cf-learn (structured
   notes), this is a deep-dive so the human understands what happened and why.
 created: 2026-03-30
-updated: 2026-09-09
+updated: 2026-12-07
 ---
 
 # /cf-teach

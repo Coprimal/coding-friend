@@ -5,7 +5,7 @@ description: >
   Triggers: "get a second opinion", "external review", "review out", "send for review",
   "cf-review-out", "prepare review for gemini".
 created: 2026-03-23
-updated: 2026-11-16
+updated: 2026-12-07
 ---
 
 # /cf-review-out

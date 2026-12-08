@@ -785,6 +785,35 @@ test("strips Claude skill frontmatter when closing fence has no trailing newline
   );
 });
 
+test("stripClaudeSkillFrontmatter drops a stripped key's continuation lines", () => {
+  const multiLine = [
+    "---",
+    "name: cf-example",
+    "description: >",
+    "  Example text.",
+    "allowed-tools:",
+    "  [",
+    "    'Bash(bash x.sh)',",
+    "  ]",
+    "created: 2026-01-01",
+    "---",
+    "body",
+  ].join("\n");
+
+  assert.equal(
+    stripClaudeSkillFrontmatter(multiLine),
+    [
+      "---",
+      "name: cf-example",
+      "description: >",
+      "  Example text.",
+      "created: 2026-01-01",
+      "---",
+      "body",
+    ].join("\n"),
+  );
+});
+
 function skillFrontmatter(markdown) {
   const match = markdown.match(/^---\n([\s\S]*?)\n---/);
   assert.ok(match, "rendered skill is missing YAML frontmatter");

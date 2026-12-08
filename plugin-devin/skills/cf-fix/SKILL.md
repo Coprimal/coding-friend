@@ -9,7 +9,7 @@ description: >
   performance complaints (use cf-optimize), and recurring or hard-to-reproduce
   bugs after a failed fix (use cf-sys-debug).
 created: 2026-02-17
-updated: 2026-09-26
+updated: 2026-12-07
 ---
 
 # /cf-fix

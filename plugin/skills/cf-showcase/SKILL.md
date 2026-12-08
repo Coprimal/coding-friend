@@ -10,8 +10,10 @@ description: >
   "showcase this project".
 user-invocable: true
 argument-hint: "[--video] [--poster] [--default] [--out <dir>]"
+allowed-tools:
+  ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-showcase)']
 created: 2026-09-27
-updated: 2026-11-07
+updated: 2026-12-07
 state: beta
 ---
 

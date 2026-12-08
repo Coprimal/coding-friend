@@ -7,7 +7,7 @@ description: >
   NOT create checkpoints (use /cf-checkpoint).
 disable-model-invocation: true
 created: 2026-07-04
-updated: 2026-09-09
+updated: 2026-12-07
 ---
 
 # /cf-checkpoint-from

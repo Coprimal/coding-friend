@@ -7,7 +7,7 @@ description: >
   verified-done. Slash-only — NOT auto-invoked. Does NOT capture new items (that is
   /cf-later or capture-later.sh).
 created: 2026-07-24
-updated: 2026-10-21
+updated: 2026-12-07
 ---
 
 # /cf-later-do

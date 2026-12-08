@@ -5,8 +5,10 @@ description: >
   ship", "create a PR", "open a pull request", "ready to merge". Supports --dry-run.
 disable-model-invocation: true
 model: sonnet
+allowed-tools:
+  ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-ship)']
 created: 2026-02-17
-updated: 2026-11-07
+updated: 2026-12-07
 ---
 
 # /cf-ship

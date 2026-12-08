@@ -5,7 +5,7 @@ description: >
   plan", "continue the plan", "pick up where we left off", "finish the plan", "resume
   <slug>". Requires a plan under docs/plans/. Does NOT create new plans (use /cf-plan).
 created: 2026-07-04
-updated: 2026-11-20
+updated: 2026-12-07
 ---
 
 # /cf-plan-resume

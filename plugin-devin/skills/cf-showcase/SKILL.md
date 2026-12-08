@@ -11,7 +11,7 @@ description: >
 user-invocable: true
 argument-hint: "[--video] [--poster] [--default] [--out <dir>]"
 created: 2026-09-27
-updated: 2026-11-07
+updated: 2026-12-07
 state: beta
 ---
 

@@ -6,7 +6,7 @@ description: >
   "capture context", "snapshot the conversation", "cf-checkpoint". Unlike /compact (same
   chat) or /cf-remember (project facts). Slash-only — does NOT auto-invoke.
 created: 2026-07-04
-updated: 2026-09-09
+updated: 2026-12-07
 ---
 
 # /cf-checkpoint

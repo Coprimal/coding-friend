@@ -382,6 +382,56 @@ test("keeps Claude skill frontmatter except context/agent and appends the plugin
   );
 });
 
+test("keeps only bare tool names in Devin skill allowed-tools", () => {
+  const guide = `'Bash(bash "\${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-x)'`;
+  const render = (allowedToolsLines) =>
+    renderDevinFile(
+      "/repo/plugin/skills/cf-x/SKILL.md",
+      [
+        "---",
+        "name: cf-x",
+        ...allowedToolsLines,
+        "created: 2026-01-01",
+        "---",
+        "",
+        "Body.",
+        "",
+      ].join("\n"),
+    ).match(/^---\n([\s\S]*?)\n---/)[1];
+
+  assert.equal(
+    render(["allowed-tools: [Bash, Read, Glob]"]),
+    "name: cf-x\nallowed-tools: [Bash, Read, Glob]\ncreated: 2026-01-01",
+  );
+  assert.equal(
+    render(["allowed-tools:", `  [${guide}]`]),
+    "name: cf-x\ncreated: 2026-01-01",
+  );
+  assert.equal(
+    render([
+      "allowed-tools:",
+      "  [",
+      "    Read,",
+      "    Glob,",
+      "    Grep,",
+      `    ${guide},`,
+      "  ]",
+    ]),
+    "name: cf-x\nallowed-tools: [Read, Glob, Grep]\ncreated: 2026-01-01",
+  );
+  assert.equal(
+    render([
+      "allowed-tools:",
+      "  [",
+      `    ${guide},`,
+      '    "Bash(mktemp -d /tmp/cf-later.XXXXXX)",',
+      '    "Edit(//tmp/cf-later.*/**)",',
+      "  ]",
+    ]),
+    "name: cf-x\ncreated: 2026-01-01",
+  );
+});
+
 test("replaces cf-session with a Devin native-resume stub", () => {
   const session = renderDevinFile(
     "/repo/plugin/skills/cf-session/SKILL.md",

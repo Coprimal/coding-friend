@@ -6,7 +6,7 @@ description: >
   "restore conversation context". First word is the slug; `--recap` prints a summary. Does
   NOT create checkpoints (use /cf-checkpoint).
 created: 2026-07-04
-updated: 2026-09-09
+updated: 2026-12-07
 ---
 
 # /cf-checkpoint-from

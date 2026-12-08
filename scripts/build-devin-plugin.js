@@ -168,6 +168,33 @@ availability is the supported path and keep durable project knowledge in \`docs/
 `;
 }
 
+// Devin's `allowed-tools` semantics are unverified, and a rule naming the
+// plugin root can never match there (skill bodies see `<plugin-root>`, not a
+// real path). Keep only bare tool names (`Read`, `Bash`, ...): drop every
+// scoped `Tool(...)` rule, which also drops every rule naming the plugin root.
+// Handles a one-line flow list and prettier's multi-line wrap; re-emits the
+// kept items on one line, or drops the key when none remain.
+function stripDevinAllowedTools(frontmatter) {
+  return frontmatter.replace(
+    /^allowed-tools:([^\n]*\n(?:[ \t]+[^\n]*\n)*)/m,
+    (_match, value) => {
+      const list = value.replace(/\s*\n\s*/g, " ").trim();
+      const inner = list.replace(/^\[/, "").replace(/\]$/, "");
+      const kept = inner
+        .split(",")
+        .map((item) => item.trim().replace(/^(['"])(.*)\1$/, "$2"))
+        .filter(Boolean)
+        .filter(
+          (item) =>
+            !item.includes(DEVIN_PLUGIN_ROOT_TOKEN) &&
+            !item.includes("CLAUDE_PLUGIN_ROOT") &&
+            !/^[A-Za-z][\w-]*\(/.test(item),
+        );
+      return kept.length ? `allowed-tools: [${kept.join(", ")}]\n` : "";
+    },
+  );
+}
+
 function renderDevinFile(sourcePath, input) {
   const normalizedPath = sourcePath.split(path.sep).join("/");
   const isSkill = normalizedPath.endsWith("/SKILL.md");
@@ -196,11 +223,12 @@ function renderDevinFile(sourcePath, input) {
 
   // Verified: Devin accepts Claude skill frontmatter natively
   // (`disable-model-invocation`, `user-invocable`, `model:`, `triggers`), so
-  // SKILL.md frontmatter ships unchanged — only the plugin-root note is added.
-  // Exception: Claude's `context: fork` / `agent:` name a Claude subagent, so drop them.
+  // SKILL.md frontmatter ships nearly unchanged — the plugin-root note is added.
+  // Exceptions: Claude's `context: fork` / `agent:` name a Claude subagent, so
+  // drop them; `allowed-tools` keeps only bare tool names (stripDevinAllowedTools).
   if (isSkill) {
     rendered = rendered.replace(/^---\n[\s\S]*?\n---\n?/, (fm) =>
-      fm.replace(/^(?:context|agent):.*\n/gm, ""),
+      stripDevinAllowedTools(fm.replace(/^(?:context|agent):.*\n/gm, "")),
     );
     rendered = `${rendered.trimEnd()}\n\n${DEVIN_PLUGIN_ROOT_NOTE}\n`;
   }

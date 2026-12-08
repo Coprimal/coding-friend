@@ -5,7 +5,7 @@ description: >
   Triggers: "scan the project", "scan the codebase", "bootstrap memory", "populate
   memory", "analyze the project". Token-heavy — always warn before proceeding.
 created: 2026-03-16
-updated: 2026-09-09
+updated: 2026-12-07
 ---
 
 # $cf-scan

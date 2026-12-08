@@ -6,8 +6,10 @@ description: >
   decide between A and B", "am I overthinking this", "what would you recommend", "pros and
   cons of". Unlike /cf-plan (builds) or /cf-ask (looks up code), this only advises.
 disable-model-invocation: true
+allowed-tools:
+  ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-advise)']
 created: 2026-07-23
-updated: 2026-09-09
+updated: 2026-12-07
 model: fable
 ---
 

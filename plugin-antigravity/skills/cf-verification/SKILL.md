@@ -9,7 +9,7 @@ description: >
   notes, exploratory or read-only answers, and plans that have not been
   implemented yet.
 created: 2026-02-17
-updated: 2026-09-09
+updated: 2026-12-07
 disable-slash-command: true
 ---
 

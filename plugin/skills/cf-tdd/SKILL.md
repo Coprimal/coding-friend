@@ -10,8 +10,10 @@ description: >
   SKIP — docs-only changes, config edits, non-code files, or questions with no
   requested change.
 user-invocable: false
+allowed-tools:
+  ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-tdd)']
 created: 2026-02-17
-updated: 2026-09-26
+updated: 2026-12-07
 ---
 
 # Implementation Workflow

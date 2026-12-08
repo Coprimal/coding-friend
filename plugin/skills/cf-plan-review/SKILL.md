@@ -5,8 +5,10 @@ description: >
 user-invocable: true
 argument-hint: "[plan] [--fix|--inline|--no-fix] [--codex|--claude|--cursor|--grok]"
 model: opus
+allowed-tools:
+  ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-plan-review)']
 created: 2026-09-05
-updated: 2026-11-16
+updated: 2026-12-07
 ---
 
 # /cf-plan-review

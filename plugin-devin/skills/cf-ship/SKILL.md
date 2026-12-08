@@ -6,7 +6,7 @@ description: >
 disable-model-invocation: true
 model: sonnet
 created: 2026-02-17
-updated: 2026-11-07
+updated: 2026-12-07
 ---
 
 # /cf-ship

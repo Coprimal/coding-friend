@@ -10,7 +10,7 @@ description: >
   config errors, or first-time simple bugs (use cf-fix).
 user-invocable: false
 created: 2026-02-17
-updated: 2026-09-09
+updated: 2026-12-07
 model: opus
 ---
 

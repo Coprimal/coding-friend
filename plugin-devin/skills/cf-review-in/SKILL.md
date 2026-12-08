@@ -8,7 +8,7 @@ user-invocable: true
 argument-hint: "<label> [service]"
 model: sonnet
 created: 2026-03-23
-updated: 2026-09-16
+updated: 2026-12-07
 ---
 
 # /cf-review-in

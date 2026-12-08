@@ -5,8 +5,10 @@ description: >
   redesign a component/page, change colors/typography/style, or extract the design system.
   Triggers: "make it look like", "update the styling", "redesign this", "match the
   existing style", "add a dark mode", "make it more minimal".
+allowed-tools:
+  ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-design)']
 created: 2026-04-30
-updated: 2026-09-09
+updated: 2026-12-07
 state: beta
 ---
 

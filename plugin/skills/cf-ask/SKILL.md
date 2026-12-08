@@ -5,8 +5,10 @@ description: >
   "how does X work?", "where is Y defined?", "what's the flow for Z?", "explain this
   module", "why is this done this way?". Unlike /cf-research, one answer.
 disable-model-invocation: true
+allowed-tools:
+  ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-ask)']
 created: 2026-02-20
-updated: 2026-11-07
+updated: 2026-12-07
 model: sonnet
 ---
 

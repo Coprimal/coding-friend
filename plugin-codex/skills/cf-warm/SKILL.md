@@ -5,7 +5,7 @@ description: >
   me up", "what happened while I was away", "summarize recent changes", "what changed
   since I left".
 created: 2026-03-31
-updated: 2026-09-09
+updated: 2026-12-07
 state: beta
 ---
 

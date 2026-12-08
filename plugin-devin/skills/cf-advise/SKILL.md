@@ -7,7 +7,7 @@ description: >
   cons of". Unlike /cf-plan (builds) or /cf-ask (looks up code), this only advises.
 disable-model-invocation: true
 created: 2026-07-23
-updated: 2026-09-09
+updated: 2026-12-07
 model: fable
 ---
 

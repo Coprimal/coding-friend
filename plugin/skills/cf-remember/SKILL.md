@@ -9,8 +9,10 @@ description: >
   flow or gotcha → features/. SKIP — trivial fixes, simple config changes, or
   educational exchanges (use /cf-learn).
 model: sonnet
+allowed-tools:
+  ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-remember)']
 created: 2026-02-17
-updated: 2026-09-09
+updated: 2026-12-07
 ---
 
 # /cf-remember

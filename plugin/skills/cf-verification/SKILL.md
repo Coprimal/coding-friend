@@ -9,8 +9,12 @@ description: >
   notes, exploratory or read-only answers, and plans that have not been
   implemented yet.
 user-invocable: false
+allowed-tools:
+  [
+    'Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-verification)',
+  ]
 created: 2026-02-17
-updated: 2026-09-09
+updated: 2026-12-07
 ---
 
 # Verification Before Completion

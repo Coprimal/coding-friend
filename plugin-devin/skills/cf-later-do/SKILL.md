@@ -8,7 +8,7 @@ description: >
   /cf-later or capture-later.sh).
 disable-model-invocation: true
 created: 2026-07-24
-updated: 2026-10-21
+updated: 2026-12-07
 ---
 
 # /cf-later-do

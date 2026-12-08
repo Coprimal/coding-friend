@@ -4,6 +4,14 @@
 # Usage:
 #   capture-later.sh --name <title> --description <text> \
 #                    [--slug <plan/fix-slug>] [--problem <text>] [--source <skill>]
+#   capture-later.sh --input-dir <dir> [--source <skill>]
+#
+# --input-dir reads the title from <dir>/name.txt and the text from <dir>/desc.txt, then
+# deletes those two files and <dir>. It keeps the text out of the shell command, so a
+# skill can pre-approve the call with one allowed-tools rule (/cf-later). Because that
+# rule allows any <dir>, the script refuses (exit 1, deletes nothing) unless <dir> is a
+# real directory (not a symlink) owned by the current user, named cf-later.* directly
+# under /tmp, and neither name.txt nor desc.txt is a symlink.
 #
 # Writes a dated Markdown file with YAML frontmatter and prints its absolute path to stdout.
 # Returns exit 1 if required flags are missing.
@@ -27,6 +35,7 @@ description=""
 slug=""
 problem=""
 source_skill="unknown"
+input_dir=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -50,6 +59,10 @@ while [ $# -gt 0 ]; do
       source_skill="${2:?--source requires a value}"
       shift 2
       ;;
+    --input-dir)
+      input_dir="${2:?--input-dir requires a value}"
+      shift 2
+      ;;
     *)
       printf 'capture-later.sh: unknown flag: %s\n' "$1" >&2
       exit 1
@@ -57,8 +70,43 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+if [ -n "$input_dir" ]; then
+  # Validate before reading or deleting anything: only a mktemp -d /tmp/cf-later.XXXXXX
+  # dir of ours qualifies. Strip trailing slashes first: [ -L "link/" ] follows the link.
+  refuse_input_dir() {
+    printf 'capture-later.sh: refusing --input-dir %s: %s\n' "$input_dir" "$1" >&2
+    exit 1
+  }
+  while [ "${input_dir%/}" != "$input_dir" ] && [ "$input_dir" != "/" ]; do
+    input_dir="${input_dir%/}"
+  done
+  if [ ! -d "$input_dir" ] || [ -L "$input_dir" ]; then
+    refuse_input_dir "not a real directory"
+  fi
+  if [ ! -O "$input_dir" ]; then
+    refuse_input_dir "not owned by the current user"
+  fi
+  resolved_dir=$(cd -P "$input_dir" && pwd -P) || refuse_input_dir "cannot resolve path"
+  tmp_root=$(cd -P /tmp && pwd -P) || refuse_input_dir "cannot resolve /tmp"
+  case "$(basename "$resolved_dir")" in
+    cf-later.*) ;;
+    *) refuse_input_dir "not named cf-later.*" ;;
+  esac
+  if [ "$(dirname "$resolved_dir")" != "$tmp_root" ]; then
+    refuse_input_dir "not directly under /tmp"
+  fi
+  if [ -L "$resolved_dir/name.txt" ] || [ -L "$resolved_dir/desc.txt" ]; then
+    refuse_input_dir "name.txt or desc.txt is a symlink"
+  fi
+
+  [ -f "$resolved_dir/name.txt" ] && name=$(cat "$resolved_dir/name.txt")
+  [ -f "$resolved_dir/desc.txt" ] && description=$(cat "$resolved_dir/desc.txt")
+  rm -f "$resolved_dir/name.txt" "$resolved_dir/desc.txt"
+  rmdir "$resolved_dir" 2>/dev/null || true
+fi
+
 if [ -z "$name" ] || [ -z "$description" ]; then
-  printf 'Usage: capture-later.sh --name <title> --description <text> [--slug <slug>] [--problem <text>] [--source <skill>]\n' >&2
+  printf 'Usage: capture-later.sh --name <title> --description <text> [--slug <slug>] [--problem <text>] [--source <skill>]\n       capture-later.sh --input-dir <dir> [--source <skill>]\n' >&2
   exit 1
 fi
 

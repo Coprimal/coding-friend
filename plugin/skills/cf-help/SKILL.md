@@ -9,9 +9,15 @@ description: >
   requests to run a skill (invoke that skill instead).
 user-invocable: true
 model: haiku
-allowed-tools: [Read, Glob, Grep]
+allowed-tools:
+  [
+    Read,
+    Glob,
+    Grep,
+    'Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-help)',
+  ]
 created: 2026-02-17
-updated: 2026-11-20
+updated: 2026-12-07
 ---
 
 # /cf-help — Coding Friend Help
@@ -122,6 +128,7 @@ Present the workflows in `topics.md`. Distinction: `/cf-remember` = project know
 - **Skill not triggering?** Invoke `/cf-<skill-name>` manually.
 - **Config / custom guides?** `topics.md`.
 - **Permission prompts?** Native modes: Claude `auto` / `acceptEdits` / `sandbox.autoAllowBashIfSandboxed`; Codex `approval_policy` / Smart Approvals / `--approve-for-me`; AGY remembers per-conversation; omp `yolo`; Devin `--permission-mode dangerous` (CF `PermissionRequest` hook approve/block). CF hook `autoApprove`: Codex / AGY / Devin only. Details: `topics.md`.
+- **`Shell command permission check failed for pattern "…load-custom-guide.sh…"`?** Claude Code runs Step 0 before the skill loads and never prompts for it. Each skill pre-approves its own Step 0 in `allowed-tools`, so this means a `deny`/`ask` rule matches the command: remove that rule. On an older plugin, update it, or allow every version once (absolute path, quoted as the skill runs it; `<config-dir>` is your Claude config dir: `/Users/<you>/.claude` on macOS, `/home/<you>/.claude` on Linux, or `$CLAUDE_CONFIG_DIR`): `Bash(bash "<config-dir>/plugins/cache/coding-friend-marketplace/coding-friend/*/lib/load-custom-guide.sh" cf-*)`. Or run `cf permission` and accept its plugin-script rules, which cover this too: it replaces older plugin-path rules, this one included, with its own.
 - **After editing plugin files?** Run `cf dev sync` to copy changes to the cached version.
 - **More?** [Troubleshooting](https://cf.coprimal.dev/#help).
 
