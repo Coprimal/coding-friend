@@ -9,6 +9,7 @@
 #   - Project type (single-repo, monorepo, rust, go, python)
 #   - Package manager (npm, pnpm, yarn, bun)
 #   - Ignore patterns from .coding-friend/ignore
+#   - TDD mode ("tdd" in the local, then global config) — "TDD: on" line
 #
 # Output:
 #   JSON with hookSpecificOutput.additionalContext containing the full
@@ -94,17 +95,20 @@ if [ "$CF_HOST" = "devin" ]; then
   PLUGIN_ROOT_LINE="PLUGIN_ROOT: $PLUGIN_ROOT
 "
 fi
-CONTEXT="<IMPORTANT>
-HOST: $CF_HOST
-${PLUGIN_ROOT_LINE}PROJECT_TYPE: $PROJECT_TYPE
+TDD_LINE=""
+if [ "$TDD_MODE" = "true" ]; then
+  TDD_LINE="TDD: on
+"
+fi
+CONTEXT="HOST: $CF_HOST
+${PLUGIN_ROOT_LINE}${TDD_LINE}PROJECT_TYPE: $PROJECT_TYPE
 PKG_MANAGER: $PKG_MANAGER
 DOCS_DIR: $DOCS_DIR
 MAIN_REPO_ROOT: $MAIN_REPO_ROOT
 CF_DOCS_ROOT: $CF_DOCS_ROOT
 CFIGNORE: $CFIGNORE_PATTERNS
 
-$CONTENT
-</IMPORTANT>"
+$CONTENT"
 
 # JSON-escape context
 ESCAPED_CTX=$(printf '%s' "$CONTEXT" | sed 's/\\/\\\\/g; s/"/\\"/g; s/\t/\\t/g' | awk '{printf "%s\\n", $0}' | sed 's/\\n$//')

@@ -1,19 +1,14 @@
 ---
 name: cf-tdd
 description: >
-  Gate before writing production code — direct implementation by default, TDD
-  (RED→GREEN→REFACTOR) with `--add-tests` or config `tdd: true`. TRIGGER — any new
-  feature, implementation, or refactor: "implement this", "build this feature",
-  "create a function", "add a new endpoint", "write the implementation", "refactor
-  this", "write a test", "add tests", "create a component", "implement the API",
-  "add a route"; also when planning shifts into writing code — load this first.
-  SKIP — docs-only changes, config edits, non-code files, or questions with no
-  requested change.
+  TDD workflow (RED → GREEN → REFACTOR), plus the `--auto` post-implementation
+  loop (review, fix, commit). Use when the session header shows `TDD: on`, or the
+  user passes `--add-tests` or `--auto`; otherwise implement directly without it.
 user-invocable: false
 allowed-tools:
   ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-tdd)']
 created: 2026-02-17
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # Implementation Workflow
@@ -30,13 +25,13 @@ If the block above printed anything, apply only the `## Before`, `## Rules`, and
 
 Determine the implementation mode BEFORE doing anything else:
 
-1. Check if the user's invocation or task description contains `--add-tests`
-2. Check if `.coding-friend/config.json` exists and has `"tdd": true`
+1. Check if the user's invocation or task description contains `--add-tests` (or its alias `--tdd`)
+2. Check if the session header shows `TDD: on`. A header without that line means off. Only when the session has no header at all (a host without it), read `tdd` from the config instead: `.coding-friend/config.json`, then `~/.coding-friend/config.json`; the first file that has the key wins
 3. Check if the user's invocation or task description contains `--auto` (orthogonal to mode — autopilot can combine with both Direct and TDD mode).
 
 **Result:**
 
-- `--add-tests` present OR `tdd: true` in config → **TDD mode**. Show: `> TDD mode enabled — RED → GREEN → REFACTOR`. → TDD mode: Read `${CLAUDE_PLUGIN_ROOT}/skills/cf-tdd/modes/tdd-mode.md` now and follow RED→GREEN→REFACTOR.
+- `--add-tests` / `--tdd` present OR `TDD: on` (or the config fallback is `true`) → **TDD mode**. Show: `> TDD mode enabled — RED → GREEN → REFACTOR`. → TDD mode: Read `${CLAUDE_PLUGIN_ROOT}/skills/cf-tdd/modes/tdd-mode.md` now and follow RED→GREEN→REFACTOR.
 - Neither → **Direct mode** (default). Show: `> Direct mode — implementing without new tests`
 - Additionally, if `--auto` is present → **Autopilot active**. Show: `> 🤖 Autopilot enabled — will auto-review, auto-fix Critical+Important, and auto-commit after implementation.`
 

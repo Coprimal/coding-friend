@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# session-detect.sh — project type / package manager / ignore-pattern detection.
+# session-detect.sh — project type / package manager / ignore-pattern / TDD mode detection.
 #
 # Source after cf_resolve_paths. Call cf_detect_session.
 # Requires PLUGIN_ROOT and MAIN_REPO_ROOT. Manifest/lockfile checks use $PWD.
+# TDD_MODE also reads CF_CONFIG_FILE and the global config under $HOME.
 
 cf_detect_session() {
   PROJECT_TYPE="unknown"
@@ -40,5 +41,18 @@ cf_detect_session() {
     CFIGNORE_PATTERNS=$(grep -v '^#' "$CFIGNORE_FILE" | grep -v '^$' | tr '\n' '|' | sed 's/|$//')
   fi
 
-  export PROJECT_TYPE PKG_MANAGER CFIGNORE_PATTERNS
+  # "tdd" from the first config that has the key: local, then global.
+  TDD_MODE="false"
+  local config_file tdd_value
+  for config_file in "${CF_CONFIG_FILE:-}" "${HOME:-}/.coding-friend/config.json"; do
+    [ -f "$config_file" ] || continue
+    tdd_value=$(grep -oE '"tdd"[[:space:]]*:[[:space:]]*(true|false)' "$config_file" 2>/dev/null \
+      | head -n 1 | sed 's/.*:[[:space:]]*//' || true)
+    if [ -n "$tdd_value" ]; then
+      TDD_MODE="$tdd_value"
+      break
+    fi
+  done
+
+  export PROJECT_TYPE PKG_MANAGER CFIGNORE_PATTERNS TDD_MODE
 }

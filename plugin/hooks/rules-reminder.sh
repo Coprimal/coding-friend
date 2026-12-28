@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# UserPromptSubmit hook: Inject lightweight development rules reminder.
+# Lightweight rules reminder, used through the Devin shim
+# (rules-reminder.devin.sh). No longer registered for Claude Code or Codex:
+# the SessionStart bootstrap already carries the same rules there.
 #
-# Fires on every user prompt but only outputs every 4 messages to reduce
-# context overhead (~200 tokens × 50 messages = 10k tokens saved).
-# Uses a session tmp file to count calls; outputs when count % 4 == 1
-# (i.e., messages 1, 5, 9, …).
+# Runs on every user prompt but only outputs every 4 messages: a session tmp
+# file counts calls; outputs when count % 4 == 1 (i.e., messages 1, 5, 9, …).
 #
 # Output:
 #   Plain text <system-reminder> block with core rules and security.

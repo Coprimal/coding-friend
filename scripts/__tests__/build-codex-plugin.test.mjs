@@ -499,6 +499,24 @@ test("excludes Devin-only sources from the Codex artifact", async () => {
   assert.deepEqual(devinPaths, []);
 });
 
+test("live Codex tree ships no per-prompt rules reminder", async () => {
+  const codexDir = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "../../plugin-codex",
+  );
+  const { hooks } = JSON.parse(
+    await fs.readFile(path.join(codexDir, "hooks/hooks.json"), "utf8"),
+  );
+  const reminderPaths = (await snapshotTree(codexDir))
+    .map((entry) => entry.path)
+    .filter((entryPath) => entryPath.includes("rules-reminder"));
+
+  assert.deepEqual(
+    { event: "UserPromptSubmit" in hooks, reminderPaths },
+    { event: false, reminderPaths: [] },
+  );
+});
+
 test("copies plan/ask/scan templates into Codex dest and keeps external-reviewers excluded", async () => {
   const repoRoot = await createFixtureRepo();
   const kept = [

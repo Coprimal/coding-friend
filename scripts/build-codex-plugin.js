@@ -22,8 +22,9 @@ const CODEX_PLUGIN_DIR = path.join(REPO_ROOT, "plugin-codex");
 // dead or self-contradictory weight in the Codex artifact: the generated
 // cf-review forbids the nested-Codex flow, the generated cf-session routes
 // to native session controls, task/memory hooks have Codex replacements,
-// `.agy.*` adapters plus `lib/agy-hook-io.sh` belong to Antigravity, and
-// `*.devin.*` hooks plus `lib/devin-tool-map.cjs` belong to Devin.
+// `.agy.*` adapters plus `lib/agy-hook-io.sh` belong to Antigravity,
+// `*.devin.*` hooks plus `lib/devin-tool-map.cjs` belong to Devin, and the
+// rules reminder is emitted only on those two hosts.
 const CODEX_EXCLUDED_SOURCE_PATHS = new Set([
   "hooks/memory-capture.sh",
   "hooks/task-tracker.sh",
@@ -39,6 +40,8 @@ const CODEX_EXCLUDED_SOURCE_PATHS = new Set([
   "hooks/memory-capture.devin.sh",
   "hooks/rules-reminder.devin.sh",
   "lib/devin-tool-map.cjs",
+  "hooks/rules-reminder.sh",
+  "lib/rules-reminder-text.sh",
   "skills/cf-review/scripts/normalize-codex-review.sh",
   "skills/cf-review/scripts/run-codex-review.sh",
   "skills/cf-review/references/external-reviewers.md",

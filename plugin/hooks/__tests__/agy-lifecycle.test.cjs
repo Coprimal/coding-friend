@@ -92,6 +92,36 @@ describe("session-init.agy.sh", () => {
   });
 });
 
+describe("session-init.agy.sh TDD header line", () => {
+  it("is present when tdd is true", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cf-agy-tdd-"));
+    try {
+      const home = path.join(tmp, "home");
+      const workspace = path.join(tmp, "project");
+      fs.mkdirSync(home);
+      fs.mkdirSync(path.join(workspace, ".coding-friend"), { recursive: true });
+      fs.writeFileSync(
+        path.join(workspace, ".coding-friend", "config.json"),
+        JSON.stringify({ tdd: true }),
+      );
+      const stdout = runHook(
+        INIT,
+        { invocationNum: 0, workspacePaths: [workspace] },
+        {
+          env: {
+            HOME: home,
+            CF_PROJECTS_FILE: path.join(tmp, "projects.json"),
+          },
+        },
+      );
+      const msg = JSON.parse(stdout).injectSteps[0].ephemeralMessage;
+      expect(msg.split("\n")).toContain("TDD: on");
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("session-init.agy.sh project registry", () => {
   function runInit(projectRegistry) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cf-agy-reg-"));
@@ -145,11 +175,8 @@ describe("rules-reminder.agy.sh", () => {
     const parsed = JSON.parse(stdout);
     const msg = parsed.injectSteps[0].ephemeralMessage;
     expect(msg).toContain("<system-reminder>");
-    expect(msg).toContain("RULES:");
-    expect(msg).toContain("SECURITY");
-    expect(msg).toContain("INVOKE GUARD");
-    expect(msg).toContain("CRITICAL");
-    expect(msg).toContain("cf-tdd");
+    expect(msg).toContain("cf-help");
+    expect(msg).toContain("TDD: on");
   });
 
   it("emits {} on invocationNum 1", () => {

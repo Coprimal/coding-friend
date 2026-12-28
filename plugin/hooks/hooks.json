@@ -12,18 +12,6 @@
         ]
       }
     ],
-    "UserPromptSubmit": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/rules-reminder.sh",
-            "async": false
-          }
-        ]
-      }
-    ],
     "PreToolUse": [
       {
         "matcher": "Read|Write|Edit|Glob|Grep",

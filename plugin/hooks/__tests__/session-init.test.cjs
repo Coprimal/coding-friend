@@ -137,6 +137,69 @@ describe("session-init.sh", () => {
   });
 });
 
+describe("session-init.sh TDD header line", () => {
+  let tmp;
+  let home;
+  let cwd;
+
+  beforeEach(() => {
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cf-session-tdd-"));
+    home = path.join(tmp, "home");
+    cwd = path.join(tmp, "project");
+    fs.mkdirSync(home);
+    fs.mkdirSync(cwd);
+  });
+
+  afterEach(() => {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
+
+  function writeConfig(root, config) {
+    fs.mkdirSync(path.join(root, ".coding-friend"), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, ".coding-friend", "config.json"),
+      JSON.stringify(config),
+    );
+  }
+
+  // Header only: the bootstrap body after the first blank line may mention
+  // the marker in prose.
+  function headerLines() {
+    const stdout = execFileSync("bash", [SCRIPT], {
+      cwd,
+      input: JSON.stringify({ hookEventName: "SessionStart" }),
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        PLUGIN_ROOT,
+        CF_HOST: "claude",
+        HOME: home,
+        CF_PROJECTS_FILE: path.join(tmp, "projects.json"),
+      },
+    });
+    const context = JSON.parse(stdout).hookSpecificOutput.additionalContext;
+    return context.split("\n\n")[0].split("\n");
+  }
+
+  it("is present when tdd is true", () => {
+    writeConfig(cwd, { tdd: true });
+    expect(headerLines()).toContain("TDD: on");
+  });
+
+  it("is absent when tdd is missing or false", () => {
+    expect(headerLines()).not.toContain("TDD: on");
+    writeConfig(cwd, { tdd: false });
+    expect(headerLines()).not.toContain("TDD: on");
+  });
+
+  it("lets a local false win over a global true", () => {
+    writeConfig(home, { tdd: true });
+    expect(headerLines()).toContain("TDD: on");
+    writeConfig(cwd, { tdd: false });
+    expect(headerLines()).not.toContain("TDD: on");
+  });
+});
+
 describe("session-init.sh project registry", () => {
   function runInit(projectRegistry) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cf-session-reg-"));
