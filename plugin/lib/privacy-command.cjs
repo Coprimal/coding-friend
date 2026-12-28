@@ -1113,17 +1113,86 @@ function checkCommand(raw, depth) {
 // and a script a shell gets from a file or from a pipe other than echo,
 // printf or cat <<.
 
-// shellCommands(src, cmds, body) — push each simple command of src to cmds as
-// {words, reads, stdin, from}: its words, the targets of its "<"
+// ansiDecode(body, zsh) — the text bash, or zsh, makes of the body of a
+// $'...' string. They differ in: an unknown escape (bash keeps its backslash,
+// zsh drops it), \cX (bash) and \C-X, \M-X (zsh), \x{...} (bash; a NUL without
+// a digit), \x, \u or \U without a digit (a NUL in zsh), and a NUL: bash drops
+// the rest of the body, zsh keeps it. A character past U+FFFF, in no sensitive name, becomes U+FFFD.
+const ANSI_CHAR = {
+  a: "\x07",
+  b: "\b",
+  e: "\x1b",
+  E: "\x1b",
+  f: "\f",
+  n: "\n",
+  r: "\r",
+  t: "\t",
+  v: "\v",
+  "\\": "\\",
+  "'": "'",
+  '"': '"',
+  "?": "?",
+};
+const BASH_NUMBER =
+  /x\{([0-9A-Fa-f]*)\}?|x([0-9A-Fa-f]{1,2})|u([0-9A-Fa-f]{1,4})|U([0-9A-Fa-f]{1,8})|([0-7]{1,3})/y;
+const ZSH_NUMBER =
+  /x([0-9A-Fa-f]{0,2})|u([0-9A-Fa-f]{0,4})|U([0-9A-Fa-f]{0,8})|([0-7]{1,3})/y;
+function ansiDecode(body, zsh) {
+  const number = zsh ? ZSH_NUMBER : BASH_NUMBER;
+  let out = "";
+  let and = 0xffff; // what a \C- or \M- before the character does to it
+  let or = 0;
+  for (let i = 0; i < body.length; ) {
+    let c = body[i++];
+    if (c === "\\" && i < body.length) {
+      c = body[i];
+      number.lastIndex = i;
+      const m = number.exec(body);
+      if (m) {
+        i = number.lastIndex;
+        const digits = m.slice(1).find((d) => d !== undefined) || "0";
+        let code = parseInt(digits, 16);
+        if (c === "x") code = parseInt(digits.slice(-2), 16);
+        else if (!/[uU]/.test(c)) code = parseInt(digits, 8) & 0xff;
+        c = code > 0xffff ? "\ufffd" : String.fromCharCode(code);
+      } else {
+        i++;
+        if (ANSI_CHAR[c]) c = ANSI_CHAR[c];
+        else if (zsh && /[CM]/.test(c)) {
+          if (c === "C") and = 0x9f;
+          else or = 0x80;
+          if (body[i] === "-") i++;
+          continue;
+        } else if (!zsh && c === "c" && i < body.length) {
+          c = body[i++];
+          if (c === "\\" && body[i] === "\\") i++;
+          c = c === "?" ? "\x7f" : String.fromCharCode(c.charCodeAt(0) & 0x1f);
+        } else if (!zsh) c = "\\" + c;
+      }
+    }
+    if (and !== 0xffff || or) {
+      c = String.fromCharCode((c.charCodeAt(0) & and) | or);
+      and = 0xffff;
+      or = 0;
+    }
+    if (c === "\0" && !zsh) break;
+    out += c;
+  }
+  return out;
+}
+
+// shellCommands(src, cmds, body, zsh) — push each simple command of src to
+// cmds as {words, reads, stdin, from}: its words, the targets of its "<"
 // redirections, the text of its here-docs and here-strings, and the command
 // that is piped into it. Write targets and comments are dropped. A $(...),
 // `...`, <(...) or >(...) is parsed as commands of its own and leaves a
 // placeholder in its word. body: src is an unquoted here-doc body, where only
-// substitutions run. Input that ends early gives the commands seen so far.
+// substitutions run. zsh: how $'...' is decoded. Input that ends early gives
+// the commands seen so far.
 const PLACEHOLDER = { c: ",", q: 1 };
 const LEAD_KW = /^(if|then|elif|else|while|until|do|!|\{)$/;
 const ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*\+?=/;
-function shellCommands(src, cmds, body) {
+function shellCommands(src, cmds, body, zsh) {
   let i = 0;
   let depth = 0; // open "(" lists
   const heredocs = []; // here-docs whose body starts at the next newline
@@ -1140,7 +1209,7 @@ function shellCommands(src, cmds, body) {
         inner += src[i];
       }
       i++;
-      shellCommands(inner, cmds, false);
+      shellCommands(inner, cmds, false, zsh);
     } else return false;
     word.push(PLACEHOLDER);
     return true;
@@ -1190,7 +1259,7 @@ function shellCommands(src, cmds, body) {
       }
       const doc = src.slice(start, stop);
       h.cmd.stdin.push(doc);
-      if (!h.quoted) shellCommands(doc, cmds, true);
+      if (!h.quoted) shellCommands(doc, cmds, true, zsh);
     }
   }
 
@@ -1240,7 +1309,8 @@ function shellCommands(src, cmds, body) {
         const eol = /^\\\r?\n/.exec(src.slice(i, i + 3));
         if (eol) i += eol[0].length;
         else {
-          open().push({ c: n || c, q: 1 });
+          open(); // bash 5 keeps a "\" that ends the script, zsh drops it
+          if (n || !zsh) word.push({ c: n || c, q: 1 });
           quoted = true;
           i += 2;
         }
@@ -1248,10 +1318,13 @@ function shellCommands(src, cmds, body) {
         const ansi = c === "$";
         open();
         quoted = true;
-        for (i += ansi ? 2 : 1; i < src.length && src[i] !== "'"; i++) {
-          if (ansi && src[i] === "\\" && i + 1 < src.length) i++;
-          word.push({ c: src[i], q: 1 });
-        }
+        i += ansi ? 2 : 1;
+        const start = i;
+        while (i < src.length && src[i] !== "'")
+          i += ansi && src[i] === "\\" ? 2 : 1;
+        const inner = src.slice(start, i);
+        for (const x of (ansi ? ansiDecode(inner, zsh) : inner).split(""))
+          word.push({ c: x, q: 1 });
         i++;
       } else if (c === '"') {
         open();
@@ -1737,7 +1810,14 @@ function stdinTexts({ stdin, from }) {
   return stdin;
 }
 
-function readCommand(cmd, depth) {
+// untilNul(word) — what a program, or an open(), sees of a word: it ends at a
+// NUL. A zsh builtin (eval, echo, <<<) gets the rest too.
+const untilNul = (word) => {
+  const nul = word.findIndex((x) => x.c === "\0");
+  return nul < 0 ? word : word.slice(0, nul);
+};
+
+function readCommand(cmd, depth, zsh) {
   const reads = [];
   const words = [];
   for (const [from, to] of [
@@ -1750,7 +1830,7 @@ function readCommand(cmd, depth) {
       to.push(...own);
     }
   }
-  const redirected = firstHit(reads, fileHit);
+  const redirected = firstHit(reads.map(untilNul), fileHit);
   if (redirected) return redirected;
   let k = 0;
   while (
@@ -1758,17 +1838,26 @@ function readCommand(cmd, depth) {
     (LEAD_KW.test(text(words[k])) || ASSIGN.test(text(words[k])))
   )
     k++;
-  const rest = words.slice(k);
+  const rest = words.slice(k).map(untilNul);
   const before = rest.map(text);
   const ts = before.slice();
   const { i, shellOpt } = commandWord(ts); // past sudo, env, xargs, ...
-  const run = (script) => readLine(script, depth + 1);
+  // zsh keeps a NUL in a script, other shells skip one they read from stdin.
+  const run = (script) =>
+    readLine(script, depth + 1, zsh) ||
+    (script.includes("\0")
+      ? readLine(script.replace(/\0/g, ""), depth + 1, zsh)
+      : null);
   const evalAt = before.slice(0, i).indexOf("eval");
   if (evalAt >= 0)
-    return readLine(before.slice(evalAt + 1).join(" "), depth + 1);
+    return run(
+      words
+        .slice(k + evalAt + 1)
+        .map(text)
+        .join(" "),
+    );
   // env -S 'cat x': commandWord split the string into ts.
-  if (ts.join("\0") !== before.join("\0"))
-    return readLine(ts.slice(i).join(" "), depth + 1);
+  if (ts.join("\0") !== before.join("\0")) return run(ts.slice(i).join(" "));
   // sudo -s with no command is a shell too.
   if (i >= rest.length) return shellOpt ? firstHit(stdinTexts(cmd), run) : null;
   const args = rest.slice(i);
@@ -1780,13 +1869,13 @@ function readCommand(cmd, depth) {
   return readArgs(name, args);
 }
 
-function readLine(line, depth) {
+function readLine(line, depth, zsh) {
   if (depth > 8)
     return { name: line, pattern: "nested shell too deep to check" };
   const cmds = [];
-  shellCommands(line, cmds, false);
+  shellCommands(line, cmds, false, zsh);
   for (const cmd of cmds) {
-    const hit = readCommand(cmd, depth);
+    const hit = readCommand(cmd, depth, zsh);
     if (hit) return hit;
   }
   return null;
@@ -1794,14 +1883,21 @@ function readLine(line, depth) {
 
 // checkRead(command) — {name, pattern} of the first sensitive file the
 // command reads, else null. command is a shell line, or an argv array whose
-// elements are words already. Any other type throws.
+// elements are words already. Any other type throws. The shell that runs it is
+// not known, so a command with a backslash is read as bash and as zsh.
 function checkRead(command) {
-  if (typeof command === "string") return readLine(command, 0);
+  if (typeof command === "string") {
+    return (
+      readLine(command, 0, false) ||
+      (command.includes("\\") ? readLine(command, 0, true) : null)
+    );
+  }
   if (!Array.isArray(command) || command.some((a) => typeof a !== "string")) {
     throw new Error("command is neither a string nor an argv array");
   }
   const words = command.map((a) => a.split("").map((c) => ({ c, q: 1 })));
-  return readCommand({ words, reads: [], stdin: [], from: null }, 0);
+  const cmd = { words, reads: [], stdin: [], from: null };
+  return readCommand(cmd, 0, false) || readCommand(cmd, 0, true);
 }
 
 module.exports = { checkCommand, denied, checkRead };
