@@ -1,12 +1,14 @@
 ---
 name: cf-checkpoint
 description: >
-  Save a conversation checkpoint (goal, decisions, breaking changes, next steps) for a
-  DIFFERENT conversation. Triggers: "save a checkpoint", "checkpoint this conversation",
-  "capture context", "snapshot the conversation", "cf-checkpoint". Unlike /compact (same
-  chat) or /cf-remember (project facts). Slash-only — does NOT auto-invoke.
+  Saves a short checkpoint of this conversation (goal, current state, decisions, breaking
+  changes, next steps) to docs/context/checkpoints/, or updates an existing one. Use when the
+  user wants to stop here and continue the work in a different conversation, which loads the
+  file with /cf-checkpoint-from. Unlike /compact it does not shorten the current
+  conversation, and unlike /cf-remember it records where the work stands, not lasting project
+  knowledge. It runs only when the user types the command.
 created: 2026-07-04
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # /cf-checkpoint

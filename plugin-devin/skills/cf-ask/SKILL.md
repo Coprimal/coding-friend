@@ -1,13 +1,14 @@
 ---
 name: cf-ask
 description: >
-  Quick Q&A about the codebase → docs/memory. Use for focused project questions — e.g.
-  "how does X work?", "where is Y defined?", "what's the flow for Z?", "explain this
-  module", "why is this done this way?". Unlike /cf-research, one answer.
+  Answers one question about this codebase by exploring the code, cites the files it used,
+  and saves the answer to docs/memory/. Use when the user asks how a module or flow works,
+  where something is defined, or why it is built a certain way. Unlike /cf-research it gives
+  one focused answer instead of a set of research documents, and unlike /cf-remember it
+  explores the code instead of recording what the conversation already covered.
 disable-model-invocation: true
 created: 2026-02-20
-updated: 2026-12-07
-model: sonnet
+updated: 2026-12-28
 ---
 
 # /cf-ask

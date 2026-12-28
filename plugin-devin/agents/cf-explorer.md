@@ -1,18 +1,10 @@
 ---
 name: cf-explorer
 description: >
-  Codebase explorer for understanding project structure, finding relevant files, tracing
-  dependencies, and answering specific questions about code. Dispatched by cf-plan before
-  planning, by cf-fix before diagnosing bugs, and by cf-ask, cf-advise, cf-optimize,
-  cf-research, cf-scan, and cf-showcase for gathering code context.
-  Trigger this agent when you need codebase context before making decisions — e.g. "explore
-  the codebase", "find where this is used", "trace the data flow", "what calls this function",
-  "map the dependencies", "find related files", "how does this module work", "where is this
-  defined", "show me the project structure", "what files are affected". This agent handles
-  exploration only — it does not plan, implement, or write files. Do NOT use this
-  agent for implementing changes, writing production code, or generating documents — only for
-  exploration and context gathering (plus writing structured context files when requested by
-  the orchestrating skill).
+  Explores a codebase: maps structure, finds relevant files, traces data flow and
+  dependencies, and answers specific questions about the code. It does not plan, implement
+  or change project files; the only file it writes is a structured context file, when the
+  orchestrating skill asks for one.
 tools: Read, Write, Glob, Grep, Bash, mcp__coding-friend-memory__memory_search
 ---
 # Explorer Agent

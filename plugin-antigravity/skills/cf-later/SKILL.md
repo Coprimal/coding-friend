@@ -1,11 +1,13 @@
 ---
 name: cf-later
 description: >
-  Defer a side-task to docs/later/ without loading it into the main conversation.
-  Usage: /cf-later <self-contained description>. On Claude Code runs in a forked subagent
-  and returns one line. Slash-only — NOT auto-invoked. Resolve items later with /cf-later-do.
+  Records a side task in docs/later/ and replies with one line, without working on it. Use
+  when the user wants to set a problem or idea aside and carry on with the current work. The
+  text is saved word for word and must make sense on its own, because on Claude Code this runs
+  in a subagent that cannot see the conversation. It only adds items; /cf-later-do works
+  through them. It runs only when the user types the command.
 created: 2026-10-21
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # /cf-later

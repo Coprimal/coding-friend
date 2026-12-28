@@ -1,11 +1,13 @@
 ---
 name: cf-warm
 description: >
-  Catch up after absence — summarize git history for a user. Triggers: "warm up", "catch
-  me up", "what happened while I was away", "summarize recent changes", "what changed
-  since I left".
+  Summarizes git history for someone returning to a project: their own latest commits and what
+  the rest of the team committed over the same period, grouped by topic and saved to
+  docs/warm/. Use when the user has been away and wants to catch up or asks what changed in the
+  meantime. It works from commit messages, while /cf-checkpoint-from restores the context of
+  one earlier conversation.
 created: 2026-03-31
-updated: 2026-12-07
+updated: 2026-12-28
 state: beta
 ---
 

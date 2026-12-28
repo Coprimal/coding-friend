@@ -1,13 +1,14 @@
 ---
 name: cf-plan-resume
 description: >
-  Resume an existing /cf-plan from where execution last stopped. Triggers: "resume the
-  plan", "continue the plan", "pick up where we left off", "finish the plan", "resume
-  <slug>". Requires a plan under docs/plans/. Does NOT create new plans (use /cf-plan).
+  Continues a saved /cf-plan plan from its first unfinished task, using the progress recorded
+  in the plan files. Use when the user wants to resume, continue or finish an existing plan,
+  given by name or path. It needs a plan already saved in docs/plans/ and starts work without
+  asking again: /cf-plan writes new plans, and /cf-plan-review checks one without running it.
 allowed-tools:
   ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-plan-resume)']
 created: 2026-07-04
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # /cf-plan-resume

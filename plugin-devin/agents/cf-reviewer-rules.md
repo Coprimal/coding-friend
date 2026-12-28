@@ -1,9 +1,10 @@
 ---
 name: cf-reviewer-rules
 description: >
-  Project rules compliance specialist. Checks code changes against CLAUDE.md project rules.
-  Only flags violations of rules with MUST/SHOULD/ALWAYS/NEVER language.
-  Directly callable; cf-review and cf-reviewer do not dispatch it by default.
+  Checks code changes against the specific, testable rules in the project's CLAUDE.md files
+  and skips vague guidance. It is read-only and is called directly; cf-review does not
+  dispatch it.
+model: sonnet
 tools: Read, Glob, Grep, Bash
 ---
 # Project Rules Reviewer

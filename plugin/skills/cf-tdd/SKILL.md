@@ -1,9 +1,10 @@
 ---
 name: cf-tdd
 description: >
-  TDD workflow (RED → GREEN → REFACTOR), plus the `--auto` post-implementation
-  loop (review, fix, commit). Use when the session header shows `TDD: on`, or the
-  user passes `--add-tests` or `--auto`; otherwise implement directly without it.
+  Implements one task test-first (failing test, code that passes it, refactor) when TDD is on,
+  and with `--auto` reviews, fixes and commits the result, whether or not TDD is on. Use when
+  the session header shows `TDD: on`, or the user passes `--add-tests` or `--auto`; otherwise
+  implement directly without it. For larger work, /cf-plan first splits it into phases.
 user-invocable: false
 allowed-tools:
   ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-tdd)']

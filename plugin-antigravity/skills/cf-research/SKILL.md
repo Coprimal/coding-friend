@@ -1,11 +1,13 @@
 ---
 name: cf-research
 description: >
-  In-depth research with web search and structured output. Triggers: "research this",
-  "look into this library", "investigate how X works", "compare these options", "best
-  practices for", "deep dive into", "study this technology".
+  Researches a web topic, a codebase or a comparison of options in depth, relying on primary
+  sources, and saves structured notes to docs/research/. Use when the user asks to research or
+  study a library, technology or architecture, for example before planning. It documents
+  findings and stops there: /cf-advise gives a verdict on one decision, /cf-ask answers one
+  question about this codebase, and /cf-plan plans the work.
 created: 2026-02-19
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # /cf-research

@@ -1,16 +1,15 @@
 ---
 name: cf-later-do
 description: >
-  Work through deferred side-tasks in docs/later/. Triggers: "do the later tasks",
-  "process docs/later", "work through the backlog", "what did we defer", "resolve deferred
-  items", "cf-later-do". Routes to /cf-fix or /cf-plan; removes the file only after
-  verified-done. Slash-only — NOT auto-invoked. Does NOT capture new items (that is
-  /cf-later or capture-later.sh).
+  Works through the side tasks saved in docs/later/: lists them oldest first, hands the one
+  the user picks to /cf-fix or /cf-plan, and deletes its file only after the work is done and
+  verified. Use when the user asks what was deferred or wants to clear that backlog. It never
+  adds items, which is what /cf-later does. It runs only when the user types the command.
 disable-model-invocation: true
 allowed-tools:
   ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-later-do)']
 created: 2026-07-24
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # /cf-later-do

@@ -1,17 +1,15 @@
 ---
 name: cf-fix
 description: >
-  Quick bug-fix workflow — reproduce, find the root cause, fix via cf-implementer,
-  verify, auto-review. TRIGGER — the user reports a bug or broken behavior: "fix
-  this", "it's broken", "not working", "there's a bug", "this crashes", "debug
-  this", "it throws", "failing test", "regression", "unexpected behavior"; a pasted
-  stack trace or error message. SKIP — new features (use cf-plan or cf-tdd),
-  performance complaints (use cf-optimize), and recurring or hard-to-reproduce
-  bugs after a failed fix (use cf-sys-debug).
+  Fixes a reported bug: reproduces it, finds the root cause, fixes and verifies it, then runs
+  a code review. Use when the user reports something broken, a crash, unexpected behavior or a
+  failing test, or pastes an error message or stack trace. When a fix has already failed, or
+  the bug keeps coming back or is hard to reproduce, use cf-sys-debug; for code that is
+  correct but slow, use /cf-optimize.
 allowed-tools:
   ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-fix)']
 created: 2026-02-17
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # /cf-fix

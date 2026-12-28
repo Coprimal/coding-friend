@@ -1,9 +1,13 @@
 ---
 name: cf-plan-review
 description: >
-  Review a saved $cf-plan folder with a fresh reviewer before implementing; triggers "review the plan", "plan review", "second opinion on the plan", "check the plan before implementing", "cf-plan-review"; --fix/--inline (or config planReviewFix) applies Critical/Important findings without asking and re-reviews until clean, --no-fix forces off; does NOT review code (use $cf-review).
+  Reviews a saved plan before it is implemented, using a fresh reviewer that has not seen the
+  conversation, and writes the findings to review.md in the plan folder. Use when the user
+  wants a plan checked or a second opinion on it. It offers to apply Critical and Important
+  findings to the plan; --fix applies them without asking and reviews again. It looks only at
+  the plan document, while $cf-review reviews code changes.
 created: 2026-09-05
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # $cf-plan-review

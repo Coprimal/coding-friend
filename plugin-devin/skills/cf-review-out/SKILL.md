@@ -1,14 +1,15 @@
 ---
 name: cf-review-out
 description: >
-  Generate a review prompt for an external AI (Gemini, Codex, ChatGPT, or a human).
-  Triggers: "get a second opinion", "external review", "review out", "send for review",
-  "cf-review-out", "prepare review for gemini".
+  Writes a self-contained review prompt with the current diff to docs/reviews/, for the user
+  to give to an outside AI such as Gemini or ChatGPT, or to another person. Use when the user
+  wants an external second opinion on code changes. It reviews nothing itself: /cf-review
+  reviews the changes in this session, and /cf-review-in collects the external results.
+disable-model-invocation: true
 user-invocable: true
 argument-hint: "[optional: label, e.g. fix-auth-bypass]"
-model: sonnet
 created: 2026-03-23
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # /cf-review-out

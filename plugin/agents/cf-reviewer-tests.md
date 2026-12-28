@@ -1,13 +1,13 @@
 ---
 name: cf-reviewer-tests
 description: >
-  Test coverage review specialist. Checks whether new code paths are tested, test quality,
-  edge case coverage, and regression prevention.
-  Directly callable; cf-review and cf-reviewer do not dispatch it by default.
-model: haiku
+  Reviews whether code changes are adequately tested: coverage of core behavior, test
+  quality and regression protection. It does not write or run tests and is called directly;
+  cf-review does not dispatch it.
+model: sonnet
 tools: Read, Glob, Grep, Bash
 created: 2026-04-04
-updated: 2026-10-11
+updated: 2026-12-28
 ---
 
 # Test Coverage Reviewer

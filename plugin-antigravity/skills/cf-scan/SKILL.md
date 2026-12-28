@@ -1,11 +1,13 @@
 ---
 name: cf-scan
 description: >
-  Scan the project and populate memory (architecture, conventions, stack, features).
-  Triggers: "scan the project", "scan the codebase", "bootstrap memory", "populate
-  memory", "analyze the project". Token-heavy — always warn before proceeding.
+  Scans the whole project and creates or updates up to 15 memories in docs/memory/ about its
+  architecture, features, conventions and infrastructure. Use when the user wants to fill a
+  project's memory from its code, for example when it is still empty; it uses many tokens, so
+  it asks for confirmation first. /cf-remember saves what came up in one conversation, and
+  /cf-ask answers a single question.
 created: 2026-03-16
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # /cf-scan

@@ -1,14 +1,15 @@
 ---
 name: cf-ship
 description: >
-  Verify, commit, push, and create a PR. Triggers: "ship it", "push and create PR", "let's
-  ship", "create a PR", "open a pull request", "ready to merge". Supports --dry-run.
+  Ships the current work: runs the tests, build and linter, commits what is uncommitted,
+  pushes the branch, and opens a pull request when on a feature branch. Use when the user asks
+  to ship the work, push it or open a pull request; --dry-run shows each step without doing
+  it. /cf-commit only makes the local commit.
 disable-model-invocation: true
-model: sonnet
 allowed-tools:
   ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-ship)']
 created: 2026-02-17
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # /cf-ship

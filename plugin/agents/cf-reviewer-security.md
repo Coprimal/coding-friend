@@ -1,16 +1,14 @@
 ---
 name: cf-reviewer-security
 description: >
-  Security review specialist. Performs deep security analysis of code changes including
-  input validation, auth, secrets/crypto, code execution, data exposure, and prompt injection.
-  In DEEP mode, dispatched directly by the review skill in parallel with the generalist
-  reviewer as an extra security perspective.
-  Includes exploit scenarios for Critical findings. Traces data flow from untrusted input
-  through processing to sensitive operations.
+  Reviews code changes for vulnerabilities in input validation, auth, secrets and crypto,
+  code execution, data exposure and prompt injection, tracing untrusted input to sensitive
+  operations. It is read-only and covers security only; cf-review adds it as a second
+  reviewer in DEEP mode.
 model: sonnet
 tools: Read, Glob, Grep, Bash
 created: 2026-04-04
-updated: 2026-11-09
+updated: 2026-12-28
 ---
 
 # Security Reviewer

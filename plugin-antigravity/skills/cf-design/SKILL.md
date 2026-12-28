@@ -1,12 +1,13 @@
 ---
 name: cf-design
 description: >
-  UI design workflow — scan patterns, design new UI, or modify UI consistently. Use to
-  redesign a component/page, change colors/typography/style, or extract the design system.
-  Triggers: "make it look like", "update the styling", "redesign this", "match the
-  existing style", "add a dark mode", "make it more minimal".
+  Designs or restyles UI so that it stays consistent with the project's existing look: scans
+  the UI into docs/DESIGN.md, builds new UI from a description, or modifies one element. Use
+  when the user wants to redesign or restyle a component or page, change colors, typography
+  or spacing, add a dark mode, match an existing style, or document the design system. It is
+  about appearance; for a feature that is mostly behavior, use /cf-plan.
 created: 2026-04-30
-updated: 2026-12-07
+updated: 2026-12-28
 state: beta
 ---
 

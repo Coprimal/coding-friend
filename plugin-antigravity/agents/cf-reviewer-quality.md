@@ -1,8 +1,8 @@
 ---
 name: cf-reviewer-quality
 description: >
-  Code quality review specialist. Checks naming, complexity, duplication, error handling, edge cases, and slop detection (AI over-generation). Directly callable; cf-review and cf-reviewer do not dispatch it by default.
-model: flash
+  Reviews code changes for naming, complexity, duplication, error handling, edge cases and slop (AI over-generation). It is read-only and is called directly; cf-review does not dispatch it.
+model: pro
 ---
 
 # Code Quality Reviewer

@@ -1,11 +1,12 @@
 ---
 name: cf-review-in
 description: >
-  Collect and act on an external AI review. Reads the result file, presents findings,
-  offers to fix. Triggers: "review in", "collect review", "check review results",
-  "cf-review-in", "import review".
+  Collects the review results that outside reviewers wrote for a /cf-review-out prompt, checks
+  each Critical and Important finding against the current code, and offers to fix the confirmed
+  ones. Use when the user says an external review is finished and its result file is in
+  docs/reviews/. It does not review the code itself, which is /cf-review.
 created: 2026-03-23
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # /cf-review-in

@@ -1,15 +1,13 @@
 ---
 name: cf-sys-debug
 description: >
-  Systematic 4-phase debugging — root cause, hypothesis testing, regression-guarded
-  fix, mandatory bug doc. TRIGGER — non-trivial or recurring bugs: "still broken",
-  "same error again", "came back", flaky/intermittent/race, "used to work, now
-  broken", hard-to-reproduce, works locally but fails in CI, "find the root
-  cause", "investigate", "diagnose", "why is this happening"; prefer over cf-fix
-  once a fix has already failed. SKIP — trivial typos, one-line fixes, obvious
-  config errors, or first-time simple bugs (use cf-fix).
+  Debugs hard bugs in five phases: root cause investigation, pattern analysis, hypothesis
+  testing, the fix with a regression test, and a bug document in docs/memory/bugs/. Use when a
+  fix has already failed, the bug came back, it is flaky or hard to reproduce, it fails only
+  in CI, it used to work and the change that broke it is unknown, or the user asks to
+  investigate a root cause. A new bug with a clear error goes to $cf-fix, which is quicker.
 created: 2026-02-17
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # Systematic Debugging

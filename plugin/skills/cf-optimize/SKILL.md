@@ -1,19 +1,16 @@
 ---
 name: cf-optimize
 description: >
-  Structured performance work — baseline, analyze, optimize, measure, compare.
-  TRIGGER — "this is slow", "make it faster", "optimize", "performance",
-  "bottleneck", "too many queries", "high latency", "memory leak", "speed up",
-  "timeout", "N+1", or any request to reduce time, memory, or query count with
-  numbers to prove it. SKIP — minor refactors, readability or style changes, and
-  correctness bugs that are not performance-related (use cf-fix).
+  Improves performance one confirmed optimization at a time, measuring before and after. Use
+  when something is slow, times out, uses too much memory, makes too many queries or requests,
+  or ships too large a bundle, or when the user asks to optimize or speed it up. Wrong results
+  are a bug for /cf-fix, and a cleanup with no performance goal does not need this.
 user-invocable: true
 argument-hint: "[target to optimize]"
 allowed-tools:
   ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-optimize)']
 created: 2026-02-20
-updated: 2026-12-07
-model: opus
+updated: 2026-12-28
 ---
 
 # /cf-optimize

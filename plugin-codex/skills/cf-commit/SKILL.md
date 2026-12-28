@@ -1,10 +1,12 @@
 ---
 name: cf-commit
 description: >
-  Smart conventional commit with diff analysis. Triggers: "commit this", "commit my
-  changes", "save my work", "create a commit", "git commit", "stage and commit".
+  Creates one conventional commit: stages only the files that belong to this conversation's
+  task, scans them for secrets, and writes a short message. Use when the user asks to commit
+  the current changes. It stops at the local commit, while $cf-ship also verifies, pushes and
+  opens a pull request.
 created: 2026-02-17
-updated: 2026-10-17
+updated: 2026-12-28
 ---
 
 # $cf-commit

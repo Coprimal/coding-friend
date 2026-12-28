@@ -1,15 +1,13 @@
 ---
 name: cf-showcase
 description: >
-  Make an intro video (mp4) and/or a poster (png/pdf/html) for the current project, built
-  from the repo's real features, names and brand, and saved to docs/showcase/ with a
-  re-renderable source/ folder. Use --video, --poster, or both. Use this whenever the user
-  wants marketing or launch material for their own project, even if they don't say
-  "showcase". Triggers: "make an intro video", "promo video for this project", "demo
-  video", "launch video", "poster for this project", "make a banner for the README",
-  "showcase this project".
+  Makes an intro video (mp4), a poster (png, pdf or html), or both for the current project from
+  its real features, names and brand, and saves them to docs/showcase/ with the sources to
+  render them again. Use when the user asks for marketing or launch material for the project,
+  such as a promo or demo video, a poster or a README banner. It never changes the app's own
+  UI, which is $cf-design.
 created: 2026-09-27
-updated: 2026-12-07
+updated: 2026-12-28
 state: beta
 ---
 

@@ -1,14 +1,13 @@
 ---
 name: cf-reviewer-reducer
 description: >
-  Review reducer agent. Deduplicates and severity-ranks findings from multiple specialist
-  review agents into a single unified report.
-  Dispatched by cf-plan-review to merge external reviews; cf-review merges inline and does
-  not dispatch it.
+  Merges the findings of several reviews into one deduplicated report ranked by severity;
+  cf-plan-review uses it for external reviews. It does not review code itself.
 model: haiku
+effort: medium
 tools: Read
 created: 2026-04-04
-updated: 2026-10-11
+updated: 2026-12-28
 ---
 
 # Review Reducer

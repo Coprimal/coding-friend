@@ -1,14 +1,13 @@
 ---
 name: cf-help
 description: >
-  Answer questions about Coding Friend itself — skills, agents, hooks, CLI, config,
-  memory, hosts, parameters. TRIGGER — "what skills are available?", "how does
-  coding friend work?", "list all skills", "how do I use cf-plan?", "what is
-  cf-tdd?", "is the CLI required?", or any question about a cf-* name, flag, hook,
-  or config key. SKIP — general coding questions unrelated to Coding Friend, and
-  requests to run a skill (invoke that skill instead).
+  Answers questions about Coding Friend itself from its own files: skills, agents, hooks, the
+  cf CLI, config, memory and supported hosts. Use when the user asks which skills exist or
+  which one fits, what a cf- name, flag, hook or config key does, how to set Coding Friend up,
+  or why part of it is not working. It explains skills and does not run them, and it does not
+  cover questions about the user's own code.
 created: 2026-02-17
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # /cf-help — Coding Friend Help

@@ -1,12 +1,13 @@
 ---
 name: cf-session
 description: >
-  Save the current Claude Code session verbatim to the Coding Friend session store
-  (session.dir) for cross-machine resume, via `cf session save`. To share a redacted
-  copy, use `cf session export` instead. Triggers: "save this session", "continue on
-  another machine", "sync this session", "bookmark this session".
+  Saves the current Claude Code session word for word to the Coding Friend session store with
+  `cf session save`, so that it can be resumed on another machine; needs the Coding Friend CLI.
+  Use when the user wants to save this session or continue it elsewhere. The copy is not
+  redacted, so sharing goes through `cf session export`. /cf-checkpoint saves a short summary
+  for a new conversation instead of the full transcript.
 disable-model-invocation: true
-model: haiku
+effort: low
 allowed-tools:
   [
     Bash(cf session save *),
@@ -14,7 +15,7 @@ allowed-tools:
     'Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-session)',
   ]
 created: 2026-03-05
-updated: 2026-12-07
+updated: 2026-12-28
 state: beta
 ---
 

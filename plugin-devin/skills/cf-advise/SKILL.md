@@ -1,13 +1,15 @@
 ---
 name: cf-advise
 description: >
-  Decision advisory via structured interview — never writes code or plans. Use when the
-  user wants help DECIDING — e.g. "should I", "is X worth it", "which approach", "help me
-  decide between A and B", "am I overthinking this", "what would you recommend", "pros and
-  cons of". Unlike /cf-plan (builds) or /cf-ask (looks up code), this only advises.
+  Interviews the user one question at a time about a decision, then gives a verdict-first
+  recommendation with pitfalls and ranked alternatives. Use when the user is deciding
+  whether to do something or which option to pick, such as adopting a library or choosing
+  between two approaches. It only advises and writes no code or plan: /cf-plan works out how
+  to build the choice, /cf-ask explains existing code, and /cf-research documents a topic in
+  depth.
 disable-model-invocation: true
 created: 2026-07-23
-updated: 2026-12-07
+updated: 2026-12-28
 model: fable
 ---
 

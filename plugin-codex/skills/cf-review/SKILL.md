@@ -1,16 +1,14 @@
 ---
 name: cf-review
 description: >
-  Dispatch a multi-agent code review of the current changes and report Critical /
-  Important / Suggestions / Summary. TRIGGER — "review this", "review my changes",
-  "check the code", "code review", "any issues with this?", "review before merge",
-  "review the diff"; reviewing specific files, commits, or branches;
-  automatically after cf-plan, cf-fix, and cf-optimize complete. SKIP — reviewing
-  a plan document (use $cf-plan-review), quick questions about how code works
-  (use $cf-ask), and formatting-only changes. --fix applies Critical/Important
-  findings, --commit also commits (config: review.fix, review.commit).
+  Reviews code changes and reports Critical, Important and Suggestion findings. Use when the
+  user asks to review or check their changes, a file, a commit range or the current branch, or
+  wants a review before merging; $cf-plan, $cf-fix and $cf-optimize also run it when they
+  finish. --fix applies the Critical and Important findings and reviews again, and --commit
+  also commits once the review is clean. $cf-plan-review reviews a plan document, and
+  $cf-review-out prepares a prompt for an outside reviewer.
 created: 2026-02-17
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # $cf-review

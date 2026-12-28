@@ -1,18 +1,15 @@
 ---
 name: cf-plan
 description: >
-  Brainstorm and write an implementation plan before coding. TRIGGER — the user
-  wants to plan, build, create, or implement something: "let's build", "let's
-  create", "add feature", "implement", "set up", "design a solution", "architect",
-  "scaffold", "plan out", "what's the best way to build"; any multi-step or
-  multi-file work that needs sequencing. SKIP — a single obvious edit, a reported
-  bug (use cf-fix), deciding whether to build at all (use /cf-advise), or resuming
-  an existing plan (use /cf-plan-resume).
+  Plans a feature or larger change with the user before any code is written, then implements
+  the plan once they agree. Use when the user wants to plan, design, build, add, set up or
+  scaffold something that takes several steps or files; a single obvious edit needs no plan.
+  /cf-advise helps decide whether to build something, /cf-plan-resume continues a saved plan,
+  and /cf-fix handles bugs.
 allowed-tools:
   ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-plan)']
 created: 2026-02-17
-updated: 2026-12-07
-model: inherit
+updated: 2026-12-28
 ---
 
 # /cf-plan

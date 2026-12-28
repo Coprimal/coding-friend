@@ -1,12 +1,13 @@
 ---
 name: cf-checkpoint-from
 description: >
-  Load a saved checkpoint as working context, then do the next ask. Triggers: "resume from
-  checkpoint", "load checkpoint", "continue from checkpoint", "cf-checkpoint-from",
-  "restore conversation context". First word is the slug; `--recap` prints a summary. Does
-  NOT create checkpoints (use $cf-checkpoint).
+  Loads a checkpoint saved by $cf-checkpoint into this conversation as context, then carries
+  out the message that follows the checkpoint name. Use when the user wants to continue from
+  a checkpoint of an earlier conversation; `--recap` also prints a short summary of it. It
+  only reads checkpoints and never writes them, and it restores a conversation's context, not
+  the progress of a saved plan, which is $cf-plan-resume.
 created: 2026-07-04
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # $cf-checkpoint-from

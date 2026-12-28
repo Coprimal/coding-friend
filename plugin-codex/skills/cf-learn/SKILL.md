@@ -1,15 +1,14 @@
 ---
 name: cf-learn
 description: >
-  Extract educational notes for the human from the conversation (unlike
-  $cf-remember, which stores project memory for AI recall). TRIGGER — substantial
-  new technical knowledge, a debugging breakthrough, an architecture decision
-  explained, or a complex explanation worth keeping; the user says "explain what
-  we learned", "make notes on this", "cf-learn". SKIP — trivial edits, typo
-  fixes, routine operations, or knowledge that belongs in project memory rather
-  than learning notes (use $cf-remember).
+  Writes learning notes for the user about concepts, language features, tools or debugging
+  techniques that came up in the conversation, one concept per file, in their personal notes
+  folder. Use when the user asks for notes on what was learned, or after a substantial new
+  concept or debugging insight has been explained; routine edits do not need notes.
+  $cf-remember stores project knowledge for AI recall instead, and $cf-teach explains a whole
+  finished task as a story.
 created: 2026-02-17
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # $cf-learn

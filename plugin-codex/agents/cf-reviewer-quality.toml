@@ -1,6 +1,6 @@
 name = "cf-reviewer-quality"
-description = "Code quality review specialist. Checks naming, complexity, duplication, error handling, edge cases, and slop detection (AI over-generation). Directly callable; cf-review and cf-reviewer do not dispatch it by default."
-model_reasoning_effort = "low"
+description = "Reviews code changes for naming, complexity, duplication, error handling, edge cases and slop (AI over-generation). It is read-only and is called directly; cf-review does not dispatch it."
+model_reasoning_effort = "medium"
 developer_instructions = '''
 # Code Quality Reviewer
 

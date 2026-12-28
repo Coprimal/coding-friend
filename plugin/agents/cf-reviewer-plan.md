@@ -1,13 +1,13 @@
 ---
 name: cf-reviewer-plan
 description: >
-  Plan alignment review specialist. Checks whether code changes match the implementation plan.
-  Directly callable; cf-review and cf-reviewer do not dispatch it by default.
-  Flags unexpected out-of-scope changes, missing planned items, and plan deviations.
+  Checks whether code changes match the implementation plan, and reports missing items,
+  partly done items and changes outside the plan. It is read-only and is called directly;
+  cf-review does not dispatch it.
 model: sonnet
 tools: Read, Glob, Grep, Bash
 created: 2026-04-04
-updated: 2026-09-16
+updated: 2026-12-28
 ---
 
 # Plan Alignment Reviewer

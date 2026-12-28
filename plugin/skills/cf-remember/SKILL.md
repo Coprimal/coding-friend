@@ -1,18 +1,16 @@
 ---
 name: cf-remember
 description: >
-  Save project knowledge to docs/memory for AI recall (unlike /cf-learn, which
-  writes educational notes for the human). TRIGGER — "remember this", "save this
-  to memory", "document what we did", "capture this decision", "write this down",
-  "note this", "record this convention"; after a non-obvious bug fix → bugs/, an
-  architecture decision → decisions/, a new convention → conventions/, a feature
-  flow or gotcha → features/. SKIP — trivial fixes, simple config changes, or
-  educational exchanges (use /cf-learn).
-model: sonnet
+  Saves project knowledge from the conversation to docs/memory/ and indexes it for recall in
+  later sessions: feature flows, conventions, decisions, bug causes and gotchas, build and
+  deploy setup. Use when the user asks to remember, note down or document something about the
+  project, or after a non-obvious bug fix, an architecture decision or a new convention;
+  trivial changes do not need it. /cf-learn writes notes that teach the user, and
+  /cf-checkpoint saves where one conversation stopped.
 allowed-tools:
   ['Bash(bash "${CLAUDE_PLUGIN_ROOT}/lib/load-custom-guide.sh" cf-remember)']
 created: 2026-02-17
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # /cf-remember

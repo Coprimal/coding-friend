@@ -1,15 +1,12 @@
 ---
 name: cf-verification
 description: >
-  Completion gate — demands fresh verification evidence (test run, command output,
-  manual check) before any claim that work is done. TRIGGER — about to say "done",
-  "complete", "fixed", "passing", "ready to commit" or "ready to ship", or to
-  summarize finished work; the end of any cf-tdd, cf-fix, cf-plan, or cf-optimize
-  run; the user asks "is it done?" or "does it work?". SKIP — mid-task progress
-  notes, exploratory or read-only answers, and plans that have not been
-  implemented yet.
+  Checks finished code work with fresh evidence: tests, build, linter, and a manual check of UI
+  or API changes. Use after implementing, fixing or refactoring code, before saying it is done,
+  fixed, passing or ready to commit, and when the user asks whether it works. Work that changes
+  no code does not need it. It shows that the work runs, while /cf-review judges the code.
 created: 2026-02-17
-updated: 2026-12-07
+updated: 2026-12-28
 disable-slash-command: true
 ---
 

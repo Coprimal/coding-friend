@@ -1,11 +1,13 @@
 ---
 name: cf-teach
 description: >
-  Personal teacher — after a task, explains what happened as a conversational narrative
-  (approach, alternatives, tradeoffs, pitfalls, lessons). Unlike $cf-learn (structured
-  notes), this is a deep-dive so the human understands what happened and why.
+  Explains a finished task to the user as a story, first in chat and then saved as a file: the
+  approach and its reasons, rejected options, mistakes, tradeoffs, pitfalls and lessons. Use
+  when the user wants to understand what was just done and why, or asks to be taught or walked
+  through it. $cf-learn writes concise reference notes on single concepts, and $cf-remember
+  stores project knowledge for AI recall.
 created: 2026-03-30
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 # $cf-teach
