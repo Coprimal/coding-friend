@@ -38,10 +38,11 @@ agy_field() {
 }
 
 # agy_path_args — print documented path-key strings under toolCall.args,
-# one per line. Keys: AbsolutePath, TargetFile, SearchPath,
-# SearchDirectory, DirectoryPath, Pattern, Cwd, CommandLine. Nested
-# objects/arrays are walked so ReplacementChunks[].TargetFile is
-# collected; CodeContent, Query, and other non-path strings are skipped.
+# one per line. Keys: AbsolutePath, Path (newer read_file/write_file/
+# edit_file), TargetFile, SearchPath, SearchDirectory, DirectoryPath,
+# Pattern, Cwd, CommandLine. Nested objects/arrays are walked so
+# ReplacementChunks[].TargetFile is collected; CodeContent, Query, and
+# other non-path strings are skipped.
 # For run_command, CommandLine is always included even when it is not
 # path-like (`cat .env`). Keep in sync with extractAgyPaths in
 # plugin/hooks/scout-block.agy.cjs.
@@ -54,6 +55,7 @@ agy_path_args() {
     try { j = JSON.parse(s); } catch { process.exit(0); }
     const PATH_KEYS = {
       AbsolutePath: 1,
+      Path: 1,
       TargetFile: 1,
       SearchPath: 1,
       SearchDirectory: 1,

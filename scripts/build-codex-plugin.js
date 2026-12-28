@@ -107,18 +107,6 @@ function renderCodexInstructionText(input) {
     .replace(/\(sonnet\)/g, "(medium reasoning effort)")
     .replace(/\(opus\)/g, "(high reasoning effort)")
     .replace(/\bCLAUDE\.md\b/g, "AGENTS.md")
-    .replace(
-      /it runs on Haiku for cost\s+efficiency\./gi,
-      "it uses low reasoning effort for cost efficiency.",
-    )
-    .replace(
-      /Runs on Haiku for speed\./g,
-      "Uses low reasoning effort for speed.",
-    )
-    .replace(
-      /Runs on Sonnet for deeper reasoning\s+than Haiku\./g,
-      "Uses medium reasoning effort for deeper analysis.",
-    )
     .replace(/\(model: sonnet\)/g, "(reasoning: medium)")
     .replace(/\(model: haiku\)/g, "(reasoning: low)")
     .replace(/helps Claude produce/g, "helps Codex produce")
@@ -148,7 +136,7 @@ function renderCodexPlanSkill(input) {
       / <!-- cf-plan-model-flag -->[\s\S]*?(?=\n\s*1[e-z]\. |\n2\. \*\*Auto-detect\*\*)/g,
       [
         " <!-- cf-plan-model-flag -->",
-        "   Accept `--model <name>` (two tokens, e.g. `--model gpt-5.5`) AND `--model=<name>` (one token). **Strip both the flag and the value**. Example: `$cf-plan --model gpt-5.5 Add a healthz endpoint` → remaining task description is exactly `Add a healthz endpoint`. The value is a **Codex model name** (example: `gpt-5.5`). Claude model aliases are not valid on Codex. Do not accept `inherit`. Invalid → print this exact warning then CONTINUE (do NOT stop): `> ⚠️ --model <value> is not a Codex model name. Ignoring it; cf-planner inherits the session model.` If `--fast`/`--quick` is already in `$ARGUMENTS`, print this exact warning then CONTINUE: `> ⚠️ --model bị bỏ qua ở fast mode (Step 3 không dispatch cf-planner).` Auto-detected fast is not known yet — item 4 re-checks after mode is resolved (steps 2–3). `--hard` still dispatches cf-planner. When a valid Codex model name is parsed, it is used at Step 3 unless skipped as fast.",
+        "   Accept `--model <name>` (two tokens) AND `--model=<name>` (one token). **Strip both the flag and the value**. Example: `$cf-plan --model <name> Add a healthz endpoint` → remaining task description is exactly `Add a healthz endpoint`. The value is a **Codex model name**: a model from `/model`. Claude model aliases are not valid on Codex. Do not accept `inherit`. Invalid → print this exact warning then CONTINUE (do NOT stop): `> ⚠️ --model <value> is not a Codex model name. Ignoring it; cf-planner inherits the session model.` If `--fast`/`--quick` is already in `$ARGUMENTS`, print this exact warning then CONTINUE: `> ⚠️ --model bị bỏ qua ở fast mode (Step 3 không dispatch cf-planner).` Auto-detected fast is not known yet — item 4 re-checks after mode is resolved (steps 2–3). `--hard` still dispatches cf-planner. When a valid Codex model name is parsed, it is used at Step 3 unless skipped as fast.",
       ].join("\n"),
     )
     .replace(
@@ -267,7 +255,7 @@ function renderCodexFile(sourcePath, input) {
       )
       .replace(
         /`--model <alias>` pin the model for cf-planner at the brainstorm step/,
-        "`--model <name>` pin the model for cf-planner at the brainstorm step (Codex model name, e.g. `gpt-5.5`; Claude aliases are not valid)",
+        "`--model <name>` pin the model for cf-planner at the brainstorm step (a model from `/model`; Claude aliases are not valid)",
       );
   } else if (
     normalizedPath.endsWith(

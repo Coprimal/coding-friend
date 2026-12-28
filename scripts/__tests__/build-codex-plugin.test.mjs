@@ -218,7 +218,9 @@ test("renders Codex-native plan and session alternatives", () => {
     ].join("\n"),
   );
   assert.match(modelFlag, /`--model`/);
-  assert.match(modelFlag, /gpt-5\.5/);
+  assert.match(modelFlag, /`--model <name>`/);
+  assert.match(modelFlag, /a model from `\/model`/);
+  assert.doesNotMatch(modelFlag, /gpt-\d/);
   assert.match(modelFlag, /2\. \*\*Auto-detect\*\*/);
   assert.doesNotMatch(modelFlag, /Agent tool/);
   assert.doesNotMatch(modelFlag, /opus|sonnet|haiku|fable/);
@@ -276,7 +278,8 @@ test("rewrites cf-plan --model spawn and cf-help for Codex", async () => {
   );
   assert.doesNotMatch(help, /`--model <alias>`/);
   assert.match(help, /`--model <name>`/);
-  assert.match(help, /gpt-5\.5/);
+  assert.match(help, /a model from `\/model`/);
+  assert.doesNotMatch(help, /gpt-\d/);
   assert.doesNotMatch(help, /Flags: `--with-codex`/);
   assert.match(
     help,
@@ -664,6 +667,37 @@ Use {{cf:slash cf-review}} and {{cf:agent_ref cf-writer}}.
     toml,
     /developer_instructions = '''\n# Example\n\nUse \$cf-review and cf-writer\.\n'''/,
   );
+});
+
+test("drops the Claude-only effort key from Codex skills and agents", () => {
+  const skill = renderCodexFile(
+    "/repo/plugin/skills/cf-example/SKILL.md",
+    [
+      "---",
+      "name: cf-example",
+      "description: Example",
+      "effort: high",
+      "created: 2026-01-01",
+      "---",
+      "",
+      "Body.",
+      "",
+    ].join("\n"),
+  );
+  assert.match(skill, /^created: 2026-01-01$/m);
+  assert.doesNotMatch(skill, /^effort:/m);
+
+  const agent = agentMarkdownToToml(`---
+name: cf-example
+description: Example
+effort: high
+tools: Read
+---
+
+Body.
+`);
+  assert.match(agent, /cf-example/);
+  assert.doesNotMatch(agent, /^effort\s*[:=]/m);
 });
 
 test("renders Codex hooks and appends PermissionRequest", () => {

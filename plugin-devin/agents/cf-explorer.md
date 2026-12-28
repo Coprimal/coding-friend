@@ -9,10 +9,10 @@ description: >
   the codebase", "find where this is used", "trace the data flow", "what calls this function",
   "map the dependencies", "find related files", "how does this module work", "where is this
   defined", "show me the project structure", "what files are affected". This agent handles
-  exploration only — it does not plan, implement, or write files. It runs on Haiku for cost
-  efficiency. Do NOT use this agent for implementing changes, writing production code, or
-  generating documents — only for exploration and context gathering (plus writing structured
-  context files when requested by the orchestrating skill).
+  exploration only — it does not plan, implement, or write files. Do NOT use this
+  agent for implementing changes, writing production code, or generating documents — only for
+  exploration and context gathering (plus writing structured context files when requested by
+  the orchestrating skill).
 tools: Read, Write, Glob, Grep, Bash, mcp__coding-friend-memory__memory_search
 ---
 # Explorer Agent

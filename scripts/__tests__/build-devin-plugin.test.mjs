@@ -504,6 +504,37 @@ Body.
   );
 });
 
+test("drops the Claude-only effort key from Devin skills and agents", () => {
+  const skill = renderDevinFile(
+    "/repo/plugin/skills/cf-example/SKILL.md",
+    [
+      "---",
+      "name: cf-example",
+      "description: Example",
+      "effort: high",
+      "created: 2026-01-01",
+      "---",
+      "",
+      "Body.",
+      "",
+    ].join("\n"),
+  );
+  assert.match(skill, /^created: 2026-01-01$/m);
+  assert.doesNotMatch(skill, /^effort:/m);
+
+  const agent = renderDevinAgentMarkdown(`---
+name: cf-example
+description: Example
+effort: high
+tools: Read
+---
+
+Body.
+`);
+  assert.match(agent, /cf-example/);
+  assert.doesNotMatch(agent, /^effort:/m);
+});
+
 test("generates Devin hooks.json with the allowed events only", () => {
   const hooks = transformDevinHooks();
   assert.deepEqual(Object.keys(hooks), ["hooks"]);

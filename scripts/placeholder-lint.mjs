@@ -65,7 +65,7 @@ const CODEX_PATTERNS = [
   {
     name: "Claude skill frontmatter",
     regex:
-      /^(?:model|allowed-tools|user-invocable|disable-model-invocation|argument-hint):/gm,
+      /^(?:model|allowed-tools|user-invocable|disable-model-invocation|argument-hint|effort):/gm,
   },
   {
     name: "Claude model alias",
@@ -93,7 +93,7 @@ const CODEX_PATTERNS = [
   {
     name: "Anthropic model prose",
     regex:
-      /Runs on Haiku for speed|Runs on Sonnet for deeper reasoning|\(model:\s*(?:haiku|sonnet|opus)\)|CF_REDUCER_MODEL=sonnet/g,
+      /[Rr]uns on (?:Haiku|Sonnet)\b|\(model:\s*(?:haiku|sonnet|opus)\)|CF_REDUCER_MODEL=sonnet/g,
   },
 ];
 
@@ -194,7 +194,7 @@ const AGY_PATTERNS = [
   {
     name: "Anthropic model prose",
     regex:
-      /Runs on Haiku for speed|Runs on Sonnet for deeper reasoning|\(model:\s*(?:haiku|sonnet|opus)\)|CF_REDUCER_MODEL=sonnet/g,
+      /[Rr]uns on (?:Haiku|Sonnet)\b|\(model:\s*(?:haiku|sonnet|opus)\)|CF_REDUCER_MODEL=sonnet/g,
   },
 ];
 

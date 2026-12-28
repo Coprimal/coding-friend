@@ -7,9 +7,8 @@ description: >
   when the content involves advanced architecture explanations, subtle debugging insights,
   complex trade-off analysis, or topics that need careful technical reasoning — e.g. "write
   a detailed explanation", "document this architecture", "explain this complex concept",
-  "write deep analysis", "create technical documentation". Runs on Sonnet for deeper reasoning
-  than Haiku. Do NOT use this agent for simple notes, factual memory entries, or quick
-  summaries — use cf-writer instead.
+  "write deep analysis", "create technical documentation". Do NOT use this agent for
+  simple notes, factual memory entries, or quick summaries — use cf-writer instead.
 model: sonnet
 tools: Read, Write, Edit, Glob, Bash
 ---

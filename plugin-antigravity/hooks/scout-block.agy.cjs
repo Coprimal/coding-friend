@@ -35,6 +35,7 @@ const {
 // other non-path strings are skipped.
 const AGY_PATH_KEYS = {
   AbsolutePath: 1,
+  Path: 1, // newer read_file / write_file / edit_file
   TargetFile: 1,
   SearchPath: 1,
   SearchDirectory: 1,

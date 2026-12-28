@@ -224,11 +224,14 @@ function renderDevinFile(sourcePath, input) {
   // Verified: Devin accepts Claude skill frontmatter natively
   // (`disable-model-invocation`, `user-invocable`, `model:`, `triggers`), so
   // SKILL.md frontmatter ships nearly unchanged — the plugin-root note is added.
-  // Exceptions: Claude's `context: fork` / `agent:` name a Claude subagent, so
-  // drop them; `allowed-tools` keeps only bare tool names (stripDevinAllowedTools).
+  // Exceptions: Claude's `context: fork` / `agent:` name a Claude subagent and
+  // `effort:` is a Claude setting, so drop them; `allowed-tools` keeps only bare
+  // tool names (stripDevinAllowedTools).
   if (isSkill) {
     rendered = rendered.replace(/^---\n[\s\S]*?\n---\n?/, (fm) =>
-      stripDevinAllowedTools(fm.replace(/^(?:context|agent):.*\n/gm, "")),
+      stripDevinAllowedTools(
+        fm.replace(/^(?:context|agent|effort):.*\n/gm, ""),
+      ),
     );
     rendered = `${rendered.trimEnd()}\n\n${DEVIN_PLUGIN_ROOT_NOTE}\n`;
   }
@@ -241,8 +244,8 @@ function renderDevinFile(sourcePath, input) {
 
 // Devin agent frontmatter: drop `model:` when it is `inherit` or `haiku`
 // (Devin's default subagent model — a Known Difference), keep `sonnet`/`opus`,
-// strip `created`/`updated` (devin doctor warns CFG005 on nonstandard keys),
-// keep `tools:` as-is. The rest of the frontmatter ships verbatim.
+// strip `created`/`updated` (devin doctor warns CFG005 on nonstandard keys) and
+// Claude's `effort`, keep `tools:` as-is. The rest of the frontmatter ships verbatim.
 function renderDevinAgentMarkdown(markdown) {
   const { frontmatter, body } = parseFrontmatter(markdown);
   if (!frontmatter.name) {
@@ -251,7 +254,7 @@ function renderDevinAgentMarkdown(markdown) {
 
   const match = markdown.match(/^---\n([\s\S]*?)\n---\n?/);
   const kept = match[1].split("\n").filter((line) => {
-    if (/^(?:created|updated):/.test(line)) return false;
+    if (/^(?:created|updated|effort):/.test(line)) return false;
     const model = line.match(/^model:\s*(\S+)\s*$/);
     return !model || (model[1] !== "inherit" && model[1] !== "haiku");
   });

@@ -83,6 +83,19 @@ describe("scout-block.agy.cjs", () => {
     expect(result.json.reason).toContain("node_modules");
   });
 
+  // Newer Antigravity file tools (read_file, ...) pass the path as `Path`.
+  it("denies read_file Path inside node_modules (exit 0)", () => {
+    const result = runHook({
+      toolCall: {
+        name: "read_file",
+        args: { Path: "/x/node_modules/pkg/index.js" },
+      },
+    });
+    expect(result.status).toBe(0);
+    expect(result.json.decision).toBe("deny");
+    expect(result.json.reason).toContain("node_modules");
+  });
+
   it("denies list_dir DirectoryPath node_modules (relative, single segment)", () => {
     const result = runHook({
       toolCall: {

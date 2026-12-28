@@ -144,15 +144,6 @@ function renderAgyInstructionText(input) {
     .replace(/\(haiku\)/g, "(flash)")
     .replace(/\(sonnet\)/g, "(pro)")
     .replace(/\(opus\)/g, "(pro)")
-    .replace(
-      /it runs on Haiku for cost\s+efficiency\./gi,
-      "It uses flash for cost efficiency.",
-    )
-    .replace(/Runs on Haiku for speed\./g, "Uses flash for speed.")
-    .replace(
-      /Runs on Sonnet for deeper reasoning\s+than Haiku\./g,
-      "Uses pro for deeper analysis.",
-    )
     .replace(/\(model: sonnet\)/g, "(model: pro)")
     .replace(/\(model: haiku\)/g, "(model: flash)")
     .replace(/\(model: opus\)/g, "(model: pro)")
@@ -403,7 +394,7 @@ function transformAgyHooks() {
       PreToolUse: [
         {
           matcher:
-            "view_file|grep_search|find_by_name|list_dir|write_to_file|replace_file_content|multi_replace_file_content|run_command",
+            "view_file|read_file|grep_search|find_by_name|list_dir|write_to_file|write_file|edit_file|replace_file_content|multi_replace_file_content|run_command",
           hooks: [
             {
               type: "command",

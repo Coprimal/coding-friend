@@ -46,7 +46,7 @@ function stripClaudeSkillFrontmatter(input) {
     .filter((line) => {
       if (skipping && /^\s/.test(line)) return false;
       skipping =
-        /^(?:model|allowed-tools|user-invocable|disable-model-invocation|argument-hint|context|agent):/.test(
+        /^(?:model|allowed-tools|user-invocable|disable-model-invocation|argument-hint|context|agent|effort):/.test(
           line,
         );
       return !skipping;

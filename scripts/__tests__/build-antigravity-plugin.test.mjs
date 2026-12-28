@@ -734,6 +734,37 @@ Body.
   assert.match(pro, /^model: pro$/m);
 });
 
+test("drops the Claude-only effort key from Antigravity skills and agents", () => {
+  const skill = renderAgyFile(
+    "/repo/plugin/skills/cf-example/SKILL.md",
+    [
+      "---",
+      "name: cf-example",
+      "description: Example",
+      "effort: high",
+      "created: 2026-01-01",
+      "---",
+      "",
+      "Body.",
+      "",
+    ].join("\n"),
+  );
+  assert.match(skill, /^created: 2026-01-01$/m);
+  assert.doesNotMatch(skill, /^effort:/m);
+
+  const agent = renderAgyAgentMarkdown(`---
+name: cf-example
+description: Example
+effort: high
+tools: Read
+---
+
+Body.
+`);
+  assert.match(agent, /cf-example/);
+  assert.doesNotMatch(agent, /^effort:/m);
+});
+
 test("generates AGY hooks with coding-friend group and host-relative commands", () => {
   const hooks = transformAgyHooks();
   assert.deepEqual(Object.keys(hooks), ["coding-friend"]);
@@ -764,6 +795,32 @@ test("generates AGY hooks with coding-friend group and host-relative commands", 
     "CF_HOST=agy ./hooks/session-init.agy.sh",
   );
   assert.equal(group.Stop[0].command, "CF_HOST=agy ./hooks/session-log.agy.sh");
+});
+
+test("AGY privacy and scout hooks match both old and new file tool names", () => {
+  const entry = transformAgyHooks()["coding-friend"].PreToolUse.find((item) =>
+    collectHookCommands(item).some((command) =>
+      command.includes("privacy-block.agy.sh"),
+    ),
+  );
+  assert.ok(
+    collectHookCommands(entry).some((command) =>
+      command.includes("scout-block.agy.cjs"),
+    ),
+  );
+  assert.deepEqual(entry.matcher.split("|").sort(), [
+    "edit_file",
+    "find_by_name",
+    "grep_search",
+    "list_dir",
+    "multi_replace_file_content",
+    "read_file",
+    "replace_file_content",
+    "run_command",
+    "view_file",
+    "write_file",
+    "write_to_file",
+  ]);
 });
 
 test("strips Claude skill frontmatter when closing fence has no trailing newline", () => {

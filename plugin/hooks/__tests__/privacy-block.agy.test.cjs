@@ -65,6 +65,19 @@ describe("privacy-block.agy.sh", () => {
     expect(result.json.reason).toContain("/x/.env");
   });
 
+  // Newer Antigravity file tools (read_file, ...) pass the path as `Path`.
+  it("denies read_file Path .env (exit 0)", () => {
+    const result = runHook({
+      toolCall: {
+        name: "read_file",
+        args: { Path: "/x/.env" },
+      },
+    });
+    expect(result.status).toBe(0);
+    expect(result.json.decision).toBe("deny");
+    expect(result.json.reason).toContain("/x/.env");
+  });
+
   it("denies write_to_file TargetFile .env (relative, single segment)", () => {
     const result = runHook({
       toolCall: {
