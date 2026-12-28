@@ -68,7 +68,7 @@ Note: `--auto` enables the **Autopilot Post-Implementation Loop**. It does NOT c
 
 ## Subagent Dispatch
 
-For **substantial implementations** (new feature spanning 3+ files, complex algorithm, or multi-step feature), dispatch the **cf-implementer agent** instead of implementing inline. This preserves the main conversation's context.
+Choose by the size of the work. Delegate to the **cf-implementer agent** when it is larger than a short edit pass, for example several files, a complex algorithm, or a multi-step feature: this preserves the main conversation's context. Otherwise implement inline, where a handoff costs more than it saves.
 
 ### Context Handoff Protocol
 
@@ -108,7 +108,7 @@ Dispatch `cf-implementer`. Pass:
 
 Follow `<plugin-root>/lib/protocols/implementer-result.md` (parse `[CF-RESULT:`, one retry with `previous_failure`, escalate, cleanup). On success → Review Reminder. On both-attempts failure → wait for the user / Review Reminder; do not auto inline-fix.
 
-**When NOT to dispatch** (implement inline instead):
+**When inline is the better choice:**
 
 - Single-file changes or small functions
 - Pure refactoring with existing test coverage

@@ -1,6 +1,6 @@
 # Implementer Result and Retry
 
-Parse the **last non-empty line** of the implementer response — `^\[CF-RESULT: (success|failure)( .*)?\]$`:
+Parse the **last non-empty line** of the implementer response — `^\[CF-RESULT: (success\]|failure\]( .*)?)$`:
 
 - `[CF-RESULT: success]` → continue the calling skill's success path
 - `[CF-RESULT: failure] <reason>` → retry

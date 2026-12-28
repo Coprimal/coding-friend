@@ -89,7 +89,7 @@ When a valid Codex model name was parsed in 1d, spawn `cf-planner` with that exp
 
 > **Fast mode**: Skip — go to Step 5.
 
-Present: key findings, approaches with pros/cons, recommended approach and why, open questions. Wait for approval or corrections.
+Present: key findings, the recommended approach and why, the real alternatives with pros/cons (or say that there is only one sensible approach), open questions. Wait for approval or corrections.
 
 ### Step 5: Write the Plan
 

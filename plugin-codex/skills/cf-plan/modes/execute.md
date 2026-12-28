@@ -4,7 +4,7 @@ Execute the plan phase by phase. Read by `$cf-plan` (after approval at Step 7) a
 
 > **No-file mode guard** — no plan file was written (cf-plan `--inline`, or single-phase `--fast` without `--auto`) → replace every plan-file / Progress-table edit below with an update to the matching progress item (Track progress). Never applies to `$cf-plan-resume` (it always has a plan file).
 
-**Progress checkpoint rule (MANDATORY — autopilot does NOT skip this):** every task goes `⬜ TODO` → `🔄 IN PROGRESS` (before dispatching cf-implementer) → `✅ DONE` | `❌ FAILED` (right after its result). Each flip is its **own** file edit in the file holding the task's row — `README.md` for small plans, the phase file (`phase-N-<name>.md`) for big plans. Never batch flips, never jump `⬜ TODO` → `✅ DONE`. The `## AUTOPILOT` section does not override this. Big plans also sync the README phase row (see "Big plan phase sync").
+**Progress checkpoint rule** (autopilot follows it too, because `$cf-plan-resume` reads these rows to find where execution stopped): every task goes `⬜ TODO` → `🔄 IN PROGRESS` (before dispatching cf-implementer) → `✅ DONE` | `❌ FAILED` (right after its result). Each flip is its **own** file edit in the file holding the task's row — `README.md` for small plans, the phase file (`phase-N-<name>.md`) for big plans. Never batch flips, never jump `⬜ TODO` → `✅ DONE`. The `## AUTOPILOT` section does not override this. Big plans also sync the README phase row (see "Big plan phase sync").
 
 #### Sequential phases
 
@@ -15,7 +15,7 @@ Dispatch `cf-implementer` per task:
 
 **Checkpoint before dispatch**: flip the task to `🔄 IN PROGRESS`.
 
-Parse the **last non-empty line** for the result signal — strict regex `^\[CF-RESULT: (success|failure)( .*)?\]$`:
+Parse the **last non-empty line** for the result signal — strict regex `^\[CF-RESULT: (success\]|failure\]( .*)?)$`:
 
 - `[CF-RESULT: success]` → flip to `✅ DONE`, advance to the next task.
 - `[CF-RESULT: failure] <reason>` → retry once
@@ -57,7 +57,7 @@ This writes `<docsDir>/later/YYYY-MM-DD-<name>.md` with frontmatter (slug, probl
 
 #### Parallel phases
 
-**File-overlap guard** (MANDATORY before spawning):
+**File-overlap guard** — check this before spawning, because two implementers that edit the same file at once overwrite each other's work:
 
 1. Collect declared file lists from each task's `files:` field.
 2. Normalize all paths (absolute, no trailing slashes).
@@ -68,9 +68,9 @@ This writes `<docsDir>/later/YYYY-MM-DD-<name>.md` with frontmatter (slug, probl
 After overlap check passes:
 
 1. **Checkpoint before dispatch** — flip every task to `🔄 IN PROGRESS` (one file edit per task).
-2. Dispatch `cf-implementer` once per task, all in one message; wait for all results.
+2. Dispatch `cf-implementer` once per task, all in one message. Read each agent's result when it arrives, and leave the phase only once every dispatched agent has reported: subagents run in the background in an interactive session, so there is no single blocking call to wait on.
 3. Each agent prompt must be fully self-contained.
-4. As each agent returns: `[CF-RESULT: success]` → flip to `✅ DONE`; failure → retry protocol. Serialize concurrent edits to the same table.
+4. As each result arrives: `[CF-RESULT: success]` → flip to `✅ DONE`; failure → retry protocol. Serialize concurrent edits to the same table.
 5. All passed → proceed to next phase automatically. Any failed → warn, show details, ask: **"Proceed? (y/n)"** (autopilot: STOP per stop conditions in `autopilot.md`).
 
 #### Phase execution order

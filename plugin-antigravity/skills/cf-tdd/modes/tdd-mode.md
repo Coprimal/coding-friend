@@ -6,20 +6,20 @@
 
 1. Read `<plugin-root>/lib/protocols/test-scope.md` first — decide whether a new test is needed at all. If not, implement directly and say why.
 2. Write the smallest test that describes the desired behavior
-3. Run it. It MUST fail. If it passes, you don't need this code.
+3. Run it and see it fail, which proves the test can detect the missing behavior. If it already passes, the behavior exists and you don't need this code.
 4. The failure message should clearly describe what's missing
 
 ### GREEN — Make it pass
 
 1. Write the **minimum** production code to make the test pass
 2. No extra features, no "while I'm here" improvements
-3. Run the test. It MUST pass.
+3. Run the test and see it pass before you refactor, so a later failure can only come from the refactor.
 
 ### REFACTOR — Clean up
 
 1. Remove duplication between test and production code
 2. Improve naming, extract functions if needed
-3. Run ALL tests. They MUST still pass.
+3. Run the full test suite, not only the new test. A refactor must not change behavior, so everything still passes.
 
 ## Test Quality Checklist (TDD mode only)
 

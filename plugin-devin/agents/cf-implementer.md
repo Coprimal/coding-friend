@@ -55,8 +55,8 @@ Check if the prompt or context contains `--add-tests`. Also check if the context
 
 - Read `<plugin-root>/lib/protocols/test-scope.md` first — skip any test it does not allow (including tests listed in the task or plan), and say why in the Report
 - Write the smallest test that describes the desired behavior
-- Run it — it MUST fail
-- If it doesn't fail, you don't need this code
+- Run it and see it fail, which proves the test can detect the missing behavior
+- If it already passes, the behavior exists and you don't need this code
 
 ### 3. GREEN — Make It Pass
 
@@ -64,7 +64,7 @@ Check if the prompt or context contains `--add-tests`. Also check if the context
 
 - Write the minimum production code to pass the test
 - No extra features, no "while I'm here" improvements
-- Run the test — it MUST pass
+- Run the test and see it pass before you refactor
 
 ### 4. REFACTOR — Clean Up
 
@@ -72,12 +72,12 @@ Check if the prompt or context contains `--add-tests`. Also check if the context
 
 - Remove duplication
 - Improve naming
-- Run ALL tests — they MUST still pass
+- Run the full test suite, not only the new test: a refactor must not change behavior, so everything still passes
 - Run the task's `Verify:` command(s) when the task gives them, compare the result with what the task expects, and fix any failure before reporting
 
 ### 5. Report
 
-When done, provide (all items are REQUIRED — do not omit any):
+When done, provide every item below; the caller sees only this report, so a missing item looks like a skipped step:
 
 - **What was implemented** — specific files created/modified with brief description
 - **Tests run** — include actual test output if tests were run (pass/fail counts). If direct mode, note "direct mode — no new tests written".
@@ -90,7 +90,7 @@ Before reporting, check every claim in the report against an actual tool result 
 
 ### 6. Result Signal
 
-**ALWAYS** end your response with exactly one of these result signals on the **last line**. The orchestrating skill parses this to determine success or failure.
+End every response with exactly one of these result signals on the **last line**, with nothing after it. The orchestrating skill parses the last line to determine success or failure, and treats a missing or misplaced signal as a failure.
 
 - Success: `[CF-RESULT: success]`
 - Failure: `[CF-RESULT: failure] <reason>`

@@ -1740,6 +1740,24 @@ test("Step 11 stages only reviewed paths and scans for secrets", () => {
   }
 });
 
+test("the autopilot loops mention git add -A only to forbid it", () => {
+  for (const [label, text] of [
+    ["cf-plan/modes/autopilot.md", autopilot],
+    ["cf-tdd/modes/autopilot-loop.md", tddLoop],
+  ]) {
+    // "never" must sit directly before the command: these lines are paragraph
+    // long, so a "never" elsewhere on the line proves nothing.
+    const prohibition =
+      /never `git add -A`(, even when an older plan's embedded contract says `git add -A`)?/gi;
+    assert.match(text, prohibition, `${label} must forbid git add -A`);
+    assert.doesNotMatch(
+      text.replace(prohibition, ""),
+      /git add -A/,
+      `${label}: git add -A may only appear as a "never"`,
+    );
+  }
+});
+
 test("Step 11 commits only the reviewed paths via an explicit pathspec", () => {
   for (const [relPath, text] of FIX_SKILLS) {
     const step11 = section(text, FIX_HEADING);

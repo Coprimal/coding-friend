@@ -18,14 +18,13 @@ If two or more agents flag the **same file:line for the same issue**, merge into
 
 - Keep the **highest severity** classification
 - Note which agents flagged it (e.g., "flagged by security + quality agents")
-- Multi-agent agreement **raises confidence** — mention this in the finding
+- Keep the **original confidence score** (the highest one any single agent gave). Agreement does not raise it: several agents repeating the same speculation is not evidence
+
+After merging, drop every finding whose confidence score is below 0.8, however many agents reported it. A finding that came without a score stays; do not invent a score for it. Count the dropped findings by their original severity and state that count in the Summary, so a dropped Critical stays visible.
 
 ### 2. Severity Ranking
 
-Within each severity bucket (Critical / Important / Suggestion), sort findings by:
-
-1. **Multi-agent agreement first** — findings flagged by multiple agents rank higher
-2. **Confidence score descending** — higher confidence ranks higher
+Within each severity bucket (Critical / Important / Suggestion), sort findings by confidence score, highest first; findings without a score follow in their original order. The number of agents that flagged a finding does not change its rank.
 
 ### 3. Layer Tags
 
@@ -57,6 +56,7 @@ If a finding was merged from multiple agents with different layer tags, show the
 ### 📋 Summary
 Overall assessment in 2-3 sentences covering all review dimensions.
 Mention which specialist agents contributed and any cross-cutting themes.
+When findings were dropped: "Dropped for confidence below 0.8: <count> (<n> Critical, <n> Important, <n> Suggestion)".
 ```
 
 ## Rules
@@ -64,9 +64,9 @@ Mention which specialist agents contributed and any cross-cutting themes.
 - All 4 sections required in exact order. Empty sections show "None."
 - Use bullet lists only, no tables
 - Include emoji in every section heading — use actual Unicode emoji characters (🚨, ⚠️, 💡, 📋)
-- Every Critical and Important finding must have file:line reference and confidence score
+- Every Critical and Important finding must have file:line reference, and its confidence score when the source gave one
 - Do NOT add new findings — only merge, deduplicate, and rank what the specialists reported
-- Do NOT remove findings — all specialist findings must appear in the merged output
+- Apart from findings scored below 0.8, do not remove any — every other specialist finding appears in the merged output, because the merged report replaces the originals
 - If the code is genuinely clean across all agents, report it as a Suggestion-level acknowledgment
 - Preserve "Why" explanations from specialist agents
 - For performance concerns, include note: _Consider running `$cf-optimize` on this code path._

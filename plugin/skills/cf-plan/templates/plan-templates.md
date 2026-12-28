@@ -262,8 +262,8 @@ Use when dispatching `cf-planner` (after the spawn/`model` line in SKILL.md):
 > Context file: [docsDir/context/<task-id>.json] (cf-explorer findings already written; read it, then update with plan findings)
 > Confirmed assumptions: [from Step 1] | User preferences: [from Step 1]
 > Codebase context: [full cf-explorer report]
-> Generate 2-3 approaches with pros, cons, effort, risk, confidence. Recommend one with rationale.
+> Recommend one approach with rationale, pros, cons, effort, risk, confidence. Add alternatives, described the same way, when real ones exist; when there is only one sensible approach, say so and why.
 > Respect the phase size budget: fewest phases that fit ≤ 15 distinct files per phase; no phase under 3 tasks unless it is the whole plan or a hard gate (merge small neighbours); split only over the cap (integer-numbered, each green on its own).
 > Tests: follow `${CLAUDE_PLUGIN_ROOT}/lib/protocols/test-scope.md` — new tests only for key feature core, security, breaking change/contract, or bug regression; name the behavior guarded, no exhaustive case lists.
 
-> **Hard mode**: 3–4 approaches; each needs migration path, rollback, incremental deploy. Include blast-radius findings.
+> **Hard mode**: look wider for alternatives; each approach needs migration path, rollback, incremental deploy. Include blast-radius findings.

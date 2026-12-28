@@ -30,3 +30,36 @@ test("implementer-result protocol exists in source and all host artifacts", asyn
     );
   }
 });
+
+test("the result regex accepts trailing text only after failure", async () => {
+  const patterns = [];
+  for (const relativePath of [
+    SOURCE,
+    "plugin/skills/cf-plan/modes/execute.md",
+  ]) {
+    const text = await fs.readFile(path.join(repoRoot, relativePath), "utf8");
+    const found = /`(\^\\\[CF-RESULT:[^`]*\$)`/.exec(text);
+    assert.ok(found, `${relativePath} must state the result regex`);
+    patterns.push(found[1]);
+  }
+  assert.equal(
+    patterns[0],
+    patterns[1],
+    "implementer-result.md and execute.md must state the same regex",
+  );
+
+  const signal = new RegExp(patterns[0]);
+  for (const line of [
+    "[CF-RESULT: success]",
+    "[CF-RESULT: failure]",
+    "[CF-RESULT: failure] tests-failed",
+  ]) {
+    assert.match(line, signal);
+  }
+  for (const line of [
+    "[CF-RESULT: success] but tests failed",
+    "[CF-RESULT: failure reason]",
+  ]) {
+    assert.doesNotMatch(line, signal);
+  }
+});

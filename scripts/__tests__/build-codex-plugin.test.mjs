@@ -200,7 +200,7 @@ test("renders Codex-native plan and session alternatives", () => {
   const planInput = [
     "Track progress: one item per task.",
     "Ask the user each round.",
-    "Dispatch `cf-implementer` once per task, all in one message; wait for all results.",
+    "Dispatch `cf-implementer` once per task, all in one message. Read each agent's result when it arrives, and leave the phase only once every dispatched agent has reported: subagents run in the background in an interactive session, so there is no single blocking call to wait on.",
   ].join("\n");
   const plan = renderCodexFile(
     "/repo/plugin/skills/cf-plan/SKILL.md",
@@ -594,7 +594,7 @@ test("rewrites fenced run_in_background outside cf-plan", () => {
 
 test("renders Codex instruction rewrites on skill sub-files", () => {
   const executeInput =
-    "Dispatch `cf-implementer` once per task, all in one message; wait for all results.";
+    "Dispatch `cf-implementer` once per task, all in one message. Read each agent's result when it arrives, and leave the phase only once every dispatched agent has reported: subagents run in the background in an interactive session, so there is no single blocking call to wait on.";
   const execute = renderCodexFile(
     "/repo/plugin/skills/cf-plan/modes/execute.md",
     executeInput,

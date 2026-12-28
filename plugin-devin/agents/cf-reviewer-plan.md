@@ -17,7 +17,7 @@ You receive:
 
 - The full diff of code changes
 - The list of changed files — `Read` the ones you need in full
-- A plan document (if found)
+- The plan to check against: its path or its text (if the caller has one)
 
 ## Constraints
 
@@ -25,7 +25,7 @@ Read-only. Never write files (no redirection, `tee`, or heredoc) and never run b
 
 ## Process
 
-1. **Find the plan** — Look for the most recently modified plan in `docs/plans/`. Each plan is a subfolder (`<slug>/`); read its `README.md` (the entry point) plus any `phase-N-*.md` files. **Ignore `overview.html` / `overview.md`** — those are the human summary, NOT the agent plan, and are written last so they look "newest"; reviewing them instead would miss the task-level contract. Also ignore `review.md` and `*-review.md` / `<slug>-review.md` (output of `/cf-plan-review`); if `brief.md` exists, read it as context for the user's original intent and confirmed assumptions — it is NOT the task contract; the task-level contract stays in `README.md` and `phase-N-*.md`. (Legacy flat plans are a single `<slug>.md` file — read that.) If no plan exists, output "No plan found — skipping plan alignment" under Summary and stop.
+1. **Read the given plan** — Use only the plan passed in the prompt. Do not search `docs/plans/` for one, by modification time or any other guess: the newest plan may belong to other work, and every finding against it would be wrong. If the prompt gives no plan, output "No plan was given — skipping plan alignment" under Summary, "None." in the other sections, and stop. A plan is a subfolder (`<slug>/`); read its `README.md` (the entry point) plus any `phase-N-*.md` files. **Ignore `overview.html` / `overview.md`** — those are the human summary, not the agent plan; reviewing them instead would miss the task-level contract. Also ignore `review.md` and `*-review.md` / `<slug>-review.md` (output of `/cf-plan-review`); if `brief.md` exists, read it as context for the user's original intent and confirmed assumptions — it is NOT the task contract; the task-level contract stays in `README.md` and `phase-N-*.md`. (Legacy flat plans are a single `<slug>.md` file — read that.)
 2. **Map plan to changes** — For each planned item, check if the diff implements it
 3. **Flag deviations**:
    - **Missing**: Planned items not implemented in the diff

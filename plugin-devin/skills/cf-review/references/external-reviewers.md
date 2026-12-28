@@ -126,7 +126,7 @@ Same `${CF_DOCS_ROOT}` path as Step 2.5.
 
 Skip when `agents=[]` or `out=true`.
 
-1. **Wait for each agent** (same bounded contract as Codex — the runner's deadline ends every wait).
+1. **Read each agent's result when its job exits**, and move to Step 7 only once every spawned agent has exited: they run in the background, so there is no single blocking call to wait on (same bounded contract as Codex — the runner's deadline ends every wait).
 2. **Check each** (`CF_AGENT=…` stderr + exit code):
    - `unavailable` (127) → `> ⚠ \<Agent\> unavailable (not on PATH) — proceeding without it.` Drop it.
    - `error` (non-zero) → `> ⚠ \<Agent\> review failed (\<reason from stderr\>) — proceeding without it.` Drop it.
