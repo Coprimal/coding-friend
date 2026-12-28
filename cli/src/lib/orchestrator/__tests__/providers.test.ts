@@ -1252,6 +1252,7 @@ describe("opencode worker (C3a)", () => {
       vi.stubEnv("OPENCODE_CONFIG_PROJECT_DISABLE", "0");
       vi.stubEnv("OPENCODE_CONFIG_DIR", "/user/.config/opencode");
       vi.stubEnv("OPENCODE_DISABLE_PROJECT_CONFIG", "0");
+      vi.stubEnv("OPENCODE_DISABLE_CLAUDE_CODE", "0");
       const { env } = PROVIDERS.opencode.buildSpawn(ocTask(), ocCtx());
       const oc = Object.fromEntries(
         Object.entries(env).filter(([k]) =>
@@ -1261,6 +1262,7 @@ describe("opencode worker (C3a)", () => {
       expect(oc).toEqual({
         OPENCODE_CONFIG_DIR: join(ctx.privateDir, "opencode-config"),
         OPENCODE_DISABLE_PROJECT_CONFIG: "1",
+        OPENCODE_DISABLE_CLAUDE_CODE: "1",
         OPENCODE_DISABLE_AUTOUPDATE: "1",
       });
       expect(env.CF_TASK_ID).toBe("abcd1234");

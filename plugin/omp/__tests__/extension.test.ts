@@ -278,6 +278,44 @@ describe("omp extension spawnSync adapter", () => {
     ).toContain(".env");
   });
 
+  // The dotenv, .pem and .key privacy patterns are anchored at the end of the
+  // path, so a selector left on file_path would let the read through.
+  it.each([
+    ":50",
+    ":10-",
+    ":-5",
+    ":5+3",
+    ":L5",
+    ":L5-L9",
+    ":5..9",
+    ":1,3",
+    ":1-30,:-30",
+    ":img",
+    ":5-10:raw",
+    ":raw:5-10",
+    ":1-3:raw,9",
+    ":20:40,85:100",
+  ])("strips the omp read selector %s from a sensitive path", (selector) => {
+    const { registered } = loadExtension();
+    registered.tool_call?.({
+      toolName: "read",
+      input: { path: `.env${selector}` },
+    });
+    expect(lastHookInput().tool_input).toMatchObject({ file_path: ".env" });
+  });
+
+  it.each([
+    "src/a:b.ts",
+    "C:/proj/app.ts",
+    "logs/12:30-notes.md",
+    "clip.mp4:transcript",
+    "src/app.ts:L",
+  ])("keeps %s, whose colon is not a selector", (path) => {
+    const { registered } = loadExtension();
+    registered.tool_call?.({ toolName: "read", input: { path } });
+    expect(lastHookInput().tool_input).toMatchObject({ file_path: path });
+  });
+
   it("blocks tool_call when scout-block exits 2 after privacy allows", () => {
     spawnSyncMock.mockImplementation((_cmd, args) => {
       const file = String(args?.[0] ?? "");

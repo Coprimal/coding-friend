@@ -24,6 +24,15 @@
             "command": "CF_HOST=codex ${PLUGIN_ROOT}/hooks/scout-block.cjs"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "CF_HOST=codex ${PLUGIN_ROOT}/hooks/privacy-block.sh"
+          }
+        ]
       }
     ],
     "SessionStart": [

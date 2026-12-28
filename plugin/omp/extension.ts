@@ -62,8 +62,20 @@ function hookEnv(extraEnv: Record<string, string> = {}): NodeJS.ProcessEnv {
   };
 }
 
+// omp read selectors (oh-my-pi packages/utils/src/read-selector.ts). A part is
+// raw, img, conflicts, or a line chunk: N, N-, N-M, N..M, A+C (each number may
+// start with L) or -N (tail). omp joins parts with "," and ":" in many orders
+// (:5-10:raw, :1-3:raw,9, :1-30,:-30), so any chain of parts is stripped. The
+// privacy patterns are anchored at the end of the path: a form missed here lets
+// a sensitive read through, while stripping too much only widens the check.
+const SELECTOR_PART = String.raw`(?:raw|img|conflicts|-\d+|L?\d+(?:(?:-|\.\.)(?:L?\d+)?|\+L?\d+)?)`;
+const OMP_SELECTOR = new RegExp(
+  `(?::${SELECTOR_PART}(?:,:?${SELECTOR_PART})*)+$`,
+  "i",
+);
+
 function stripOmpSelector(value: string): string {
-  return value.replace(/:(?:raw|conflicts|\d+-\d+)$/i, "");
+  return value.replace(OMP_SELECTOR, "");
 }
 
 function unwrapHashline(value: string): string {

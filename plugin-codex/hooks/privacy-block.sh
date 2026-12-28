@@ -7,14 +7,17 @@
 # secret-manager.ts). See lib/privacy-patterns.sh.
 #
 # Safe patterns (.example, .sample, .template) are allowlisted and
-# bypass the block. Runs before Read, Write, Edit, Glob, Grep tools.
+# bypass the block. Runs before Read, Write, Edit, Glob, Grep, Bash tools.
 # Grep's pattern is a content regex, not a path, so it is not checked;
-# Glob's pattern and Grep's glob are matched as globs.
+# Glob's pattern and Grep's glob are matched as globs. A Bash command is
+# blocked only when it reads a sensitive file (checkRead in
+# lib/privacy-command.cjs); one that just mentions the name passes.
 #
 # Integration contract:
 #   stdin  – JSON with tool_name, tool_input (file_path, path, glob, command,
 #            pattern)
 #   stdout – JSON with hookSpecificOutput on block, {} on allow
+#   stderr – the deny reason on block
 #   Exit 0 = allow, Exit 2 = block
 #
 # Configuration:
@@ -54,7 +57,9 @@ json_escape() {
   printf '%s' "$s" | tr -d '\001-\010\013\014\016-\037'
 }
 
-# emit_deny <reason> — print the deny JSON and exit 2 (block).
+# emit_deny <reason> — print the deny JSON, the reason on stderr, and exit 2
+# (block). Codex treats an exit 2 with an empty stderr as a failed hook and
+# runs the call; a closed stderr must not change the exit code.
 emit_deny() {
   local reason
   reason="$(json_escape "$1")"
@@ -67,6 +72,7 @@ emit_deny() {
   }
 }
 EOF
+  printf '%s\n' "$1" >&2 || true
   exit 2
 }
 
@@ -75,7 +81,9 @@ EOF
 # field (Codex apply_patch) carries a JSON-escaped patch whose target paths
 # sit in its headers. Without node, or when the input is not a JSON object,
 # fall back to the grep capture, and deny any apply_patch or command field
-# (fail closed: the patch headers cannot be read without node).
+# (fail closed: the patch headers cannot be read without node). Bash is the
+# exception: without a working node it is allowed, as denying every command
+# would lock the shell; when node works but the check failed, it is denied.
 # `path` and `glob` are also probed as "<value>/" so a directory such as
 # ~/.ssh matches the '\.ssh/' rows. A Grep glob or a Glob pattern (.e*,
 # **/id_*, *.p\em) is matched, per brace alternative and path segment, with
@@ -180,9 +188,22 @@ if command -v node >/dev/null 2>&1; then
         /^[ \t]*\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$/gim;
       let m;
       while ((m = re.exec(cmd))) add(m[1].trim());
+      if (String(j.tool_name || "").toLowerCase() === "bash" && ti.command != null) {
+        try {
+          const hit = require(process.argv[2]).checkRead(ti.command);
+          if (hit) {
+            deny(
+              hit.name.replace(/[\r\n]+/g, " "),
+              "File matches sensitive pattern: " + hit.pattern,
+            );
+          }
+        } catch {
+          out.push("dprivacy-block could not check the command");
+        }
+      }
       process.stdout.write(out.join("\n"));
     });
-  ' "$PLUGIN_ROOT/lib/privacy-glob.cjs" 2>/dev/null); then
+  ' "$PLUGIN_ROOT/lib/privacy-glob.cjs" "$PLUGIN_ROOT/lib/privacy-command.cjs" 2>/dev/null); then
     NODE_PARSED=1
   fi
 fi
@@ -190,6 +211,13 @@ fi
 if [ "$NODE_PARSED" -eq 0 ]; then
   CANDIDATES=""
   TOOL_NAME=$(printf '%s' "$INPUT" | grep -o '"tool_name"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 | sed 's/.*"tool_name"[[:space:]]*:[[:space:]]*"//;s/"$//' || true)
+  if printf '%s' "$TOOL_NAME" | grep -qi '^bash$'; then
+    if node -e 0 >/dev/null 2>&1; then
+      emit_deny "privacy-block could not check the command"
+    fi
+    echo '{}'
+    exit 0
+  fi
   if printf '%s' "$TOOL_NAME" | grep -qi '^apply_patch$' \
     || printf '%s' "$INPUT" | grep -q '"command"'; then
     emit_deny "privacy-block needs node to inspect apply_patch"

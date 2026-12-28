@@ -400,6 +400,9 @@ export const opencode: ProviderAdapter = {
     }
     env.OPENCODE_CONFIG_DIR = configDir(ctx);
     env.OPENCODE_DISABLE_PROJECT_CONFIG = "1";
+    // Without a global AGENTS.md, opencode reads ~/.claude/CLAUDE.md: the
+    // user's private instructions would reach the worker's model.
+    env.OPENCODE_DISABLE_CLAUDE_CODE = "1";
     env.OPENCODE_DISABLE_AUTOUPDATE = "1";
     env.CF_TASK_ID = task.id;
     env.CF_ORCHESTRATOR_DIR = ctx.orchDir;

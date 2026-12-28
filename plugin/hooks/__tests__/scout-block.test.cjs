@@ -16,7 +16,8 @@ const {
 
 const SCRIPT = path.resolve(__dirname, "../scout-block.cjs");
 
-// Helper: run the script with given JSON stdin, return { stdout, exitCode }.
+// Helper: run the script with given JSON stdin, return
+// { stdout, stderr, exitCode } (stderr is only captured on a non-zero exit).
 // HOME is pinned to a fresh empty temp dir (hermetic) unless env.HOME is set.
 function run(jsonInput, { env = {}, cwd } = {}) {
   const input =
@@ -29,10 +30,15 @@ function run(jsonInput, { env = {}, cwd } = {}) {
       encoding: "utf8",
       env: { ...process.env, HOME: tempHome, ...env },
       timeout: 5000,
+      stdio: "pipe",
     });
-    return { stdout, exitCode: 0 };
+    return { stdout, stderr: "", exitCode: 0 };
   } catch (err) {
-    return { stdout: err.stdout || "", exitCode: err.status };
+    return {
+      stdout: err.stdout || "",
+      stderr: err.stderr || "",
+      exitCode: err.status,
+    };
   } finally {
     fs.rmSync(tempHome, { recursive: true, force: true });
   }
@@ -437,9 +443,41 @@ describe("integration: path extraction from different tools", () => {
   it("extracts pattern from Glob for path-like patterns", () => {
     const { exitCode } = run({
       tool_name: "Glob",
-      tool_input: { pattern: "node_modules/**/*.js" },
+      tool_input: { pattern: "node_modules/**" },
     });
     expect(exitCode).toBe(2);
+  });
+
+  // Grep's pattern is a content regex; Devin sends the name in lowercase.
+  it.each(["Grep", "grep"])(
+    "does not treat the %s pattern as a path",
+    (tool) => {
+      const { exitCode, stdout } = run({
+        tool_name: tool,
+        tool_input: { pattern: "build", path: "src" },
+      });
+      expect(exitCode).toBe(0);
+      expect(stdout.trim()).toBe("{}");
+    },
+  );
+});
+
+describe("integration: block output contract", () => {
+  it("prints the PreToolUse deny JSON on stdout and the reason on stderr", () => {
+    const { exitCode, stdout, stderr } = run({
+      tool_name: "Read",
+      tool_input: { file_path: "dist/x.js" },
+    });
+    const reason = blockReason("dist/x.js", "dist");
+    expect(exitCode).toBe(2);
+    expect(JSON.parse(stdout)).toEqual({
+      hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        permissionDecision: "deny",
+        permissionDecisionReason: reason,
+      },
+    });
+    expect(stderr.trim()).toBe(reason);
   });
 });
 
@@ -497,7 +535,9 @@ describe("integration: global (~/.coding-friend) and local layering", () => {
   it("block reason tells the user how to unblock a default", () => {
     const { exitCode, stdout } = runIn(VENDOR_EDIT);
     expect(exitCode).toBe(2);
-    expect(JSON.parse(stdout).hookSpecificOutput.reason).toContain(
+    expect(
+      JSON.parse(stdout).hookSpecificOutput.permissionDecisionReason,
+    ).toContain(
       'ask the user, who can allow it by adding "!vendor" to .coding-friend/ignore (project) or ~/.coding-friend/ignore (global), and removing any "vendor" line from that file.',
     );
   });
@@ -527,7 +567,8 @@ describe("integration: global (~/.coding-friend) and local layering", () => {
     const payload = { tool_name: "Read", tool_input: { file_path: "foo/x" } };
     const { exitCode, stdout } = runIn(payload);
     expect(exitCode).toBe(2);
-    const { reason } = JSON.parse(stdout).hookSpecificOutput;
+    const { permissionDecisionReason: reason } =
+      JSON.parse(stdout).hookSpecificOutput;
     expect(reason).toContain(
       'removing "foo" from the ignore file that lists it (.coding-friend/ignore or ~/.coding-friend/ignore)',
     );

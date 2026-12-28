@@ -748,7 +748,7 @@ describe("privacy-block.agy.sh", () => {
     try {
       fs.writeFileSync(
         path.join(shim, "node"),
-        `#!/bin/bash\ncase "$2" in *checkCommand*) exit 1 ;; esac\nexec "${process.execPath}" "$@"\n`,
+        `#!/bin/bash\ncase "$*" in *privacy-command.cjs*) exit 1 ;; esac\nexec "${process.execPath}" "$@"\n`,
         { mode: 0o755 },
       );
       const result = runHook(

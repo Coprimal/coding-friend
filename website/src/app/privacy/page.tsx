@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy/" },
 };
 
-const LAST_UPDATED = "November 20, 2026";
+const LAST_UPDATED = "December 28, 2026";
 
 type Section = { id: string; title: string; body: ReactNode };
 
@@ -164,7 +164,9 @@ const SECTIONS: Section[] = [
             from reading or writing <code>.env</code> files, keys, certificates
             and anything under <code>.ssh/</code>, <code>.aws/</code> or{" "}
             <code>.gnupg/</code>. Example files such as{" "}
-            <code>.env.example</code> stay readable.
+            <code>.env.example</code> stay readable. On Claude Code and Codex it
+            also blocks shell commands that read a protected file, for example{" "}
+            <code>cat .env</code>.
           </li>
           <li>
             <strong>scout-block</strong> keeps the agent out of build and
@@ -183,9 +185,14 @@ const SECTIONS: Section[] = [
           </li>
         </ul>
         <p className="notice">
-          These are guards, not guarantees. In Claude Code, privacy-block checks
-          the file tools, not shell commands such as <code>cat .env</code>. The
-          commit scan looks for keywords, not every kind of secret.
+          These are guards, not guarantees. In shell commands, privacy-block
+          knows the common ways to read a file, not all of them. It misses a
+          recursive search (<code>grep -r x .</code>), inline scripts (
+          <code>python -c</code>, <code>node -e</code>), script files (
+          <code>sh x.sh</code>, <code>cat x.sh | sh</code>), file names piped
+          into <code>xargs</code>, <code>git show HEAD:.env</code>,{" "}
+          <code>git diff -- .env</code> and obfuscated strings. The commit scan
+          looks for keywords, not every kind of secret.
         </p>
       </>
     ),

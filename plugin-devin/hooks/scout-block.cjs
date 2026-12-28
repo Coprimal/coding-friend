@@ -18,7 +18,8 @@
  *
  * Integration contract:
  *   stdin  – JSON with tool_input, tool_name
- *   stdout – JSON with hookSpecificOutput on block, {} on allow
+ *   stdout – PreToolUse deny JSON (hookSpecificOutput) on block, {} on allow
+ *   stderr – the block reason
  *   Exit 0 = allow, Exit 2 = block
  *
  * Configuration:
@@ -245,14 +246,17 @@ function extractApplyPatchPaths(command) {
 
 /**
  * Extract file paths from tool_input JSON.
- * Looks at: file_path, path, pattern, and apply_patch envelopes in command
+ * Looks at: file_path, path, pattern, and apply_patch envelopes in command.
+ * Grep's pattern is a content regex, not a path, so it is skipped (Devin
+ * sends the tool name as "grep"); Glob's pattern is a path and is kept.
  */
-function extractPaths(toolInput) {
+function extractPaths(toolInput, toolName) {
   if (!toolInput || typeof toolInput !== "object") return [];
   const paths = [];
   if (toolInput.file_path) paths.push(toolInput.file_path);
   if (toolInput.path) paths.push(toolInput.path);
-  if (toolInput.pattern) paths.push(toolInput.pattern);
+  const isGrep = String(toolName || "").toLowerCase() === "grep";
+  if (toolInput.pattern && !isGrep) paths.push(toolInput.pattern);
   paths.push(...extractApplyPatchPaths(toolInput.command));
   return paths;
 }
@@ -336,17 +340,24 @@ function main() {
       process.exit(0);
     }
 
-    const paths = extractPaths(toolInput);
+    const paths = extractPaths(toolInput, parsed.tool_name);
     for (const p of paths) {
       const matchedPattern = isBlocked(p, patterns);
       if (matchedPattern) {
+        const reason = blockReason(p, matchedPattern);
         const result = {
           hookSpecificOutput: {
-            decision: "block",
-            reason: blockReason(p, matchedPattern),
+            hookEventName: "PreToolUse",
+            permissionDecision: "deny",
+            permissionDecisionReason: reason,
           },
         };
         process.stdout.write(JSON.stringify(result, null, 2));
+        try {
+          process.stderr.write(reason + "\n");
+        } catch {
+          // The outer catch fails open; a closed stderr must not undo a block
+        }
         process.exit(2);
       }
     }
