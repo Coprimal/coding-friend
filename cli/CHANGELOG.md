@@ -5,6 +5,10 @@
 > Learn MCP, Learn Host, and CF Memory are bundled libs — their changes are included in CLI versions below.
 > Historical changelogs from when they were independently versioned are preserved at the bottom of this file.
 
+## v1.43.6 (2026-12-28)
+
+- OpenCode workers no longer load your personal Claude Code instructions (`~/.claude/CLAUDE.md`) into their prompt: they run with `OPENCODE_DISABLE_CLAUDE_CODE=1` [#319912bf](https://github.com/Coprimal/coding-friend/commit/319912bf)
+
 ## v1.43.5 (2026-11-21)
 
 - Add the `planBranch` config key (boolean) to the schema and the `cf config` menu ("Plan branch"), which makes `/cf-plan` create a branch named after the plan before implementing [#308e7edb](https://github.com/Coprimal/coding-friend/commit/308e7edb)
