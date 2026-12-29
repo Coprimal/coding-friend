@@ -161,17 +161,32 @@ const SECTIONS: Section[] = [
         <ul>
           <li>
             <strong>privacy-block</strong> stops the agent&apos;s file tools
-            from reading or writing <code>.env</code> files, keys, certificates
-            and anything under <code>.ssh/</code>, <code>.aws/</code> or{" "}
-            <code>.gnupg/</code>. Example files such as{" "}
-            <code>.env.example</code> stay readable. On Claude Code and Codex it
-            also blocks shell commands that read a protected file, for example{" "}
-            <code>cat .env</code>.
+            from reading or writing <code>.env</code> files, <code>.pem</code>{" "}
+            and <code>.key</code> files, <code>id_rsa</code> and{" "}
+            <code>id_ed25519</code> keys, anything under <code>.ssh/</code>,{" "}
+            <code>.aws/</code> or <code>.gnupg/</code>, and paths with{" "}
+            <code>secret</code> or <code>credentials</code> in them, except most
+            source and doc files. Example files such as{" "}
+            <code>.env.example</code> stay readable.
           </li>
           <li>
-            <strong>scout-block</strong> keeps the agent out of build and
-            dependency folders, and out of anything you list in{" "}
-            <code>.coding-friend/ignore</code>.
+            <strong>Shell commands:</strong> on Claude Code and Codex,
+            privacy-block also blocks commands that read a protected file, for
+            example <code>cat .env</code>, also inside <code>bash -c</code> or{" "}
+            <code>eval</code>. On Antigravity it blocks commands that name one.
+            On Devin shell commands are not checked.
+          </li>
+          <li>
+            <strong>Without Node.js:</strong> on Claude Code and Codex, shell
+            commands are not checked at all. File paths still are, and calls
+            that cannot be checked without it, such as patches and wildcard Grep
+            globs, are refused. On Antigravity every file and command tool the
+            hook covers is refused.
+          </li>
+          <li>
+            <strong>scout-block</strong> keeps the agent&apos;s file tools out
+            of build and dependency folders, and out of folders you list in{" "}
+            <code>.coding-friend/ignore</code>. It needs Node.js to run.
           </li>
           <li>
             <strong>Commits:</strong> <code>/cf-commit</code> and{" "}
@@ -185,14 +200,19 @@ const SECTIONS: Section[] = [
           </li>
         </ul>
         <p className="notice">
-          These are guards, not guarantees. In shell commands, privacy-block
-          knows the common ways to read a file, not all of them. It misses a
+          These are guards, not guarantees. privacy-block checks the path a file
+          tool is given, not the results: a content search over a whole folder
+          can still show lines from a protected file. In shell commands, it
+          knows the common ways to read a file, not all of them. On Claude Code
+          and Codex it lets a command load a file into the environment (
+          <code>source .env</code>, <code>--env-file=.env</code>). It misses a
           recursive search (<code>grep -r x .</code>), inline scripts (
           <code>python -c</code>, <code>node -e</code>), script files (
           <code>sh x.sh</code>, <code>cat x.sh | sh</code>), file names piped
           into <code>xargs</code>, <code>git show HEAD:.env</code>,{" "}
-          <code>git diff -- .env</code> and obfuscated strings. The commit scan
-          looks for keywords, not every kind of secret.
+          <code>git diff -- .env</code>, <code>find -exec</code>, names built
+          from variables and obfuscated strings. The commit scan looks for
+          keywords, not every kind of secret.
         </p>
       </>
     ),

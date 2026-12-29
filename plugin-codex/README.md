@@ -44,7 +44,7 @@ Load the plugin directly from source — no installation needed:
 claude --plugin-dir /path/to/coding-friend/plugin
 ```
 
-This is session-scoped: it loads skills, hooks, agents, and commands from the local directory, picks up changes on next session restart, and does not modify installed plugins.
+This is session-scoped: it loads skills, hooks, and agents from the local directory, picks up changes on next session restart, and does not modify installed plugins.
 
 > **Conflict warning:** If coding-friend is already installed from the marketplace, disable it first to avoid duplicates:
 >

@@ -48,7 +48,7 @@ Never invent a flag, config key, hook name, CLI command, or host difference.
 
 ### Step 2: Provide overview (if general question)
 
-Coding Friend is a lean toolkit for disciplined engineering workflows in Claude Code. Check skills first; TDD optional (`--add-tests` or `tdd: true`); `/cf-plan` autopilot optional (`--auto` or `planAuto: true`, `--no-auto` forces off); verify before claiming done.
+Coding Friend is a lean toolkit for disciplined engineering workflows in Claude Code. Code is implemented directly by default; TDD optional (`--add-tests` or `tdd: true`); `/cf-plan` autopilot optional (`--auto` or `planAuto: true`, `--no-auto` forces off); verify before claiming done.
 
 Hosts: Claude Code (default), Codex CLI, omp, **Google Antigravity** (`--agent agy` / `--agy`), **Devin CLI** (beta; `--agent devin` / `--devin`). Plugin works alone; `coding-friend-cli` is optional. Skills never call `cf`. Flags / config / native prompt-reduction: `topics.md`.
 
@@ -83,15 +83,15 @@ Hosts: Claude Code (default), Codex CLI, omp, **Google Antigravity** (`--agent a
 
 ### Auto-Invoked Skills (activate automatically when relevant)
 
-- **cf-tdd** — ⚡⚡ — Code-writing gate. Default direct; TDD with `--add-tests` or `tdd: true`. `--auto` = review + fix + commit (`review.maxRounds`, default 5; `0` = unlimited).
-- **cf-sys-debug** — ⚡⚡ — 4-phase debug
+- **cf-tdd** — ⚡⚡ — Auto-loaded only when the session header shows `TDD: on` (config `tdd: true`) or with `--add-tests` / `--auto`; otherwise code is written directly, with no new tests. Tests come first only with `tdd: true` or `--add-tests`; `--auto` alone still writes no new tests. `--auto` = review + fix + commit (`review.maxRounds`, default 5; `0` = unlimited), staging by path only what the task changed.
+- **cf-sys-debug** — ⚡⚡ — Five-phase debug: root cause, patterns, hypothesis, fix with a regression test, bug doc
 - **cf-verification** — ⚡ — Evidence gate before claiming done
 - **cf-learn** / **cf-remember** / **cf-help** — also auto-invoked (see above)
 
 ### Agents (run in forked sessions — separate context window)
 
 - **cf-reviewer** — ⚡ — Reviews the diff itself, 5 layers. `/cf-review` dispatches it directly: 0 in TRIVIAL, 1 in QUICK, 1 in STANDARD, 2 in DEEP — the second is **cf-reviewer-security** (sonnet). Flat graph — no sub-dispatch, no merge agent.
-- **cf-reviewer-plan** (sonnet), **cf-reviewer-quality** (haiku), **cf-reviewer-tests** (haiku), **cf-reviewer-rules** (haiku), **cf-reviewer-reducer** (haiku) — ⚡ — retained, directly callable; off `/cf-review`'s default path
+- **cf-reviewer-plan** (sonnet), **cf-reviewer-quality** (sonnet), **cf-reviewer-tests** (sonnet), **cf-reviewer-rules** (sonnet), **cf-reviewer-reducer** (haiku) — ⚡ — retained, directly callable; off `/cf-review`'s default path
 - **cf-implementer** — ⚡ — Writes code; TDD with `--add-tests`. `[CF-RESULT: success|failure]`. No autopilot.
 - **cf-explorer** — ⚡ — Repo map + context files
 - **cf-planner** — ⚡ — Approaches + phased tasks
@@ -102,7 +102,7 @@ Hosts: Claude Code (default), Codex CLI, omp, **Google Antigravity** (`--agent a
 
 `hooks/hooks.json` (+ `*.agy.*` / `*.devin.*`; Codex transformed). Keys + native modes: `topics.md`.
 
-**session-init.sh** · **rules-reminder.sh** · **privacy-block.sh** · **scout-block.cjs** · **auto-approve.cjs** (`autoApprove`; Codex / agy / Devin only, deterministic; Claude / omp use native modes) · **session-log.sh** · **task-tracker.sh** · **agent-tracker.sh** · **memory-capture.sh** · **statusline.sh** (Claude; `cf statusline`)
+**session-init.sh** · **rules-reminder.sh** (Devin / agy only) · **privacy-block.sh** · **scout-block.cjs** · **auto-approve.cjs** (`autoApprove`; Codex / agy / Devin only, deterministic; Claude / omp use native modes) · **session-log.sh** · **task-tracker.sh** · **agent-tracker.sh** · **memory-capture.sh** · **statusline.sh** (Claude; `cf statusline`)
 
 ### Mods plugin (`coding-friend-mods`) — optional, Claude Code only
 

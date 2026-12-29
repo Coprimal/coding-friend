@@ -118,7 +118,7 @@ Details: [website/src/content/index.md#-features](website/src/content/index.md#-
 
 `/cf-advise`, `/cf-ask`, `/cf-checkpoint`, `/cf-checkpoint-from`, `/cf-commit`, `/cf-design`, `/cf-fix`, `/cf-help`, `/cf-later`, `/cf-later-do`, `/cf-learn`, `/cf-optimize`, `/cf-plan`, `/cf-plan-review`, `/cf-plan-resume`, `/cf-remember`, `/cf-research`, `/cf-review`, `/cf-review-in`, `/cf-review-out`, `/cf-scan`, `/cf-session`, `/cf-ship`, `/cf-showcase`, `/cf-teach`, `/cf-warm`
 
-Auto-invoked: `cf-tdd`, `cf-sys-debug`, `cf-verification`
+Auto-invoked: `cf-sys-debug`, `cf-verification`, and `cf-tdd` when TDD is on (`tdd: true`) or you pass `--add-tests` / `--auto`
 
 Details: [website/src/content/index.md#-features](website/src/content/index.md#-features)
 
