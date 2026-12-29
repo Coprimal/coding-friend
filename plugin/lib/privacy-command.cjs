@@ -1117,7 +1117,9 @@ function checkCommand(raw, depth) {
 // $'...' string. They differ in: an unknown escape (bash keeps its backslash,
 // zsh drops it), \cX (bash) and \C-X, \M-X (zsh), \x{...} (bash; a NUL without
 // a digit), \x, \u or \U without a digit (a NUL in zsh), and a NUL: bash drops
-// the rest of the body, zsh keeps it. A character past U+FFFF, in no sensitive name, becomes U+FFFD.
+// the rest of the body, zsh keeps it. Null for a code point past U+10FFFF:
+// shells make raw bytes, nothing (bash 5 from \U80000000 on) or the escape's
+// own text (bash 3.2) of it.
 const ANSI_CHAR = {
   a: "\x07",
   b: "\b",
@@ -1154,7 +1156,8 @@ function ansiDecode(body, zsh) {
         let code = parseInt(digits, 16);
         if (c === "x") code = parseInt(digits.slice(-2), 16);
         else if (!/[uU]/.test(c)) code = parseInt(digits, 8) & 0xff;
-        c = code > 0xffff ? "\ufffd" : String.fromCharCode(code);
+        if (code > 0x10ffff) return null;
+        c = String.fromCodePoint(code);
       } else {
         i++;
         if (ANSI_CHAR[c]) c = ANSI_CHAR[c];
@@ -1187,8 +1190,9 @@ function ansiDecode(body, zsh) {
 // that is piped into it. Write targets and comments are dropped. A $(...),
 // `...`, <(...) or >(...) is parsed as commands of its own and leaves a
 // placeholder in its word. body: src is an unquoted here-doc body, where only
-// substitutions run. zsh: how $'...' is decoded. Input that ends early gives
-// the commands seen so far.
+// substitutions run. zsh: how $'...' is decoded; one ansiDecode cannot tell
+// is pushed as {unreadable}, which readCommand denies. Input that ends early
+// gives the commands seen so far.
 const PLACEHOLDER = { c: ",", q: 1 };
 const LEAD_KW = /^(if|then|elif|else|while|until|do|!|\{)$/;
 const ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*\+?=/;
@@ -1244,7 +1248,7 @@ function shellCommands(src, cmds, body, zsh) {
         const nl = src.indexOf("\n", i);
         const eol = nl < 0 ? src.length : nl;
         const from = h.tabs ? i + /^\t*/.exec(src.slice(i, eol))[0].length : i;
-        const line = src.slice(from, eol).replace(/\r$/, "");
+        const line = src.slice(from, eol);
         stop = i;
         if (line === h.delim) {
           i = eol + 1;
@@ -1306,8 +1310,8 @@ function shellCommands(src, cmds, body, zsh) {
       const c = src[i];
       const n = src[i + 1];
       if (c === "\\") {
-        const eol = /^\\\r?\n/.exec(src.slice(i, i + 3));
-        if (eol) i += eol[0].length;
+        // Before CR LF it escapes the CR, and the LF ends the command.
+        if (n === "\n") i += 2;
         else {
           open(); // bash 5 keeps a "\" that ends the script, zsh drops it
           if (n || !zsh) word.push({ c: n || c, q: 1 });
@@ -1323,8 +1327,10 @@ function shellCommands(src, cmds, body, zsh) {
         while (i < src.length && src[i] !== "'")
           i += ansi && src[i] === "\\" ? 2 : 1;
         const inner = src.slice(start, i);
-        for (const x of (ansi ? ansiDecode(inner, zsh) : inner).split(""))
-          word.push({ c: x, q: 1 });
+        const made = ansi ? ansiDecode(inner, zsh) : inner;
+        if (made === null)
+          cmds.push({ unreadable: "$'" + inner.slice(0, 200) + "'" });
+        else for (const x of made.split("")) word.push({ c: x, q: 1 });
         i++;
       } else if (c === '"') {
         open();
@@ -1344,7 +1350,8 @@ function shellCommands(src, cmds, body, zsh) {
         end();
         i++;
         skipBodies();
-      } else if (/\s/.test(c)) {
+      } else if (c === " " || c === "\t") {
+        // Any other space (CR, VT, FF, U+00A0) is a word character.
         flush();
         i++;
       } else if (c === "<" && !arith) {
@@ -1622,7 +1629,7 @@ function yqFiles(pos, found, explicit) {
       : pos;
   if (explicit) return rest;
   return rest.length === 1 &&
-    /^(\.{1,2}\/|[^.\s()|[\]])[^\s()|[\]]*$/.test(text(rest[0]))
+    /^(\.{1,2}\/|[^.\s()|[\]])[^\s()|[\]]*\r*$/.test(text(rest[0]))
     ? rest
     : rest.slice(1);
 }
@@ -1670,10 +1677,13 @@ const tooMany = (word) => ({
 // fileHit(word) — {name, pattern} when word (its braces already expanded)
 // names, or as a glob could name, a sensitive file. Shell metacharacters are
 // plain text in a parsed word, so they must not cancel the source-file
-// exemption.
+// exemption. The CR a CRLF line leaves on its last word is no part of the
+// name meant.
 function fileHit(word) {
+  let end = word.length;
+  while (end && word[end - 1].c === "\r") end--;
   const pattern = denied(
-    word.map((x) => (/[\s;&|<>$`]/.test(x.c) ? PLACEHOLDER : x)),
+    word.slice(0, end).map((x) => (/[\s;&|<>$`]/.test(x.c) ? PLACEHOLDER : x)),
   );
   return pattern ? { name: text(word), pattern } : null;
 }
@@ -1684,7 +1694,12 @@ const TOOL_GLOB = createMatcher(E, { hiddenDot: false });
 function globHit(word) {
   if (text(word)[0] === "!") return null;
   const globs = [];
-  if (!expandBraces(lexGlob(text(word)), globs)) return tooMany(word);
+  // A loop, not /\r+$/: that regex backtracks quadratically on a long CR run.
+  let glob = text(word);
+  let end = glob.length;
+  while (end && glob[end - 1] === "\r") end--;
+  glob = glob.slice(0, end);
+  if (!expandBraces(lexGlob(glob), globs)) return tooMany(word);
   return firstHit(globs, (glob) => {
     const pattern = TOOL_GLOB.globPattern(glob);
     return pattern
@@ -1818,6 +1833,8 @@ const untilNul = (word) => {
 };
 
 function readCommand(cmd, depth, zsh) {
+  if (cmd.unreadable)
+    return { name: cmd.unreadable, pattern: "$'...' code past U+10FFFF" };
   const reads = [];
   const words = [];
   for (const [from, to] of [
@@ -1843,11 +1860,17 @@ function readCommand(cmd, depth, zsh) {
   const ts = before.slice();
   const { i, shellOpt } = commandWord(ts); // past sudo, env, xargs, ...
   // zsh keeps a NUL in a script, other shells skip one they read from stdin.
-  const run = (script) =>
-    readLine(script, depth + 1, zsh) ||
+  const runAs = (script, as) =>
+    readLine(script, depth + 1, as) ||
     (script.includes("\0")
-      ? readLine(script.replace(/\0/g, ""), depth + 1, zsh)
+      ? readLine(script.replace(/\0/g, ""), depth + 1, as)
       : null);
+  // eval, source and env -S stay in this shell's reading. A script handed to
+  // a shell is read both ways: that shell need not be the one that runs this
+  // command (zsh running bash -c), and sh can be either.
+  const run = (script) => runAs(script, zsh);
+  const runShell = (script) =>
+    run(script) || (script.includes("\\") ? runAs(script, !zsh) : null);
   const evalAt = before.slice(0, i).indexOf("eval");
   if (evalAt >= 0)
     return run(
@@ -1859,25 +1882,44 @@ function readCommand(cmd, depth, zsh) {
   // env -S 'cat x': commandWord split the string into ts.
   if (ts.join("\0") !== before.join("\0")) return run(ts.slice(i).join(" "));
   // sudo -s with no command is a shell too.
-  if (i >= rest.length) return shellOpt ? firstHit(stdinTexts(cmd), run) : null;
+  if (i >= rest.length)
+    return shellOpt ? firstHit(stdinTexts(cmd), runShell) : null;
   const args = rest.slice(i);
   const name = ts[i].slice(ts[i].lastIndexOf("/") + 1).toLowerCase();
+  if (SHELL_WORD.test(name)) return firstHit(shellScripts(args, cmd), runShell);
   // source /dev/stdin runs its input as a shell does.
-  if (SHELL_WORD.test(name) || name === "source" || name === ".")
+  if (name === "source" || name === ".")
     return firstHit(shellScripts(args, cmd), run);
-  if (name === "su") return firstHit(suScripts(args), run);
+  if (name === "su") return firstHit(suScripts(args), runShell);
   return readArgs(name, args);
 }
 
+// cleared — the readings of this checkRead that found nothing. Two readings
+// per nested shell would double the work at each level, though most scripts
+// come out the same in both.
+const cleared = new Set();
+// budget — the characters this checkRead may still parse. Nested scripts that
+// decode differently in each dialect at every level double the work per
+// level; past the budget the command is denied instead of checked for long.
+let budget = 0;
 function readLine(line, depth, zsh) {
   if (depth > 8)
     return { name: line, pattern: "nested shell too deep to check" };
+  const key = depth + (zsh ? "z" : "b") + line;
+  if (cleared.has(key)) return null;
+  budget -= line.length;
+  if (budget < 0)
+    return {
+      name: line.slice(0, 200),
+      pattern: "too many nested shell readings to check",
+    };
   const cmds = [];
   shellCommands(line, cmds, false, zsh);
   for (const cmd of cmds) {
     const hit = readCommand(cmd, depth, zsh);
     if (hit) return hit;
   }
+  cleared.add(key);
   return null;
 }
 
@@ -1886,7 +1928,9 @@ function readLine(line, depth, zsh) {
 // elements are words already. Any other type throws. The shell that runs it is
 // not known, so a command with a backslash is read as bash and as zsh.
 function checkRead(command) {
+  cleared.clear();
   if (typeof command === "string") {
+    budget = Math.max(256000, 32 * command.length);
     return (
       readLine(command, 0, false) ||
       (command.includes("\\") ? readLine(command, 0, true) : null)
@@ -1895,6 +1939,7 @@ function checkRead(command) {
   if (!Array.isArray(command) || command.some((a) => typeof a !== "string")) {
     throw new Error("command is neither a string nor an argv array");
   }
+  budget = Math.max(256000, 32 * command.reduce((n, a) => n + a.length, 0));
   const words = command.map((a) => a.split("").map((c) => ({ c, q: 1 })));
   const cmd = { words, reads: [], stdin: [], from: null };
   return readCommand(cmd, 0, false) || readCommand(cmd, 0, true);

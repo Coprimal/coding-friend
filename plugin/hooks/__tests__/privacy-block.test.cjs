@@ -494,6 +494,32 @@ describe("privacy-block.sh", () => {
     // zsh and bash 3.2 drop a backslash that ends the script.
     "sh -c $'cat .env\\\\\\0x'",
     "cat $'\\credentials.json'",
+    // bash 5 makes nothing of a code point past 31 bits: the name re-joins.
+    "cat $'.en\\Uffffffffv'",
+    // A CRLF line leaves its CR on yq's lone operand.
+    "yq credentials.yaml\r\n",
+    // The shell a script is handed to may decode otherwise than the outer
+    // one. \x{69} is "i" in bash only, \d is "d" in zsh only.
+    "bash -c $'cat $\\'\\\\x{69}\\d_rsa\\''",
+    "zsh -c $'cat $\\'\\x{69}\\\\d_rsa\\''",
+    "su - user -c $'cat $\\'\\\\x{69}\\d_rsa\\''",
+    "sudo -s <<< $'cat $\\'\\\\x{69}\\d_rsa\\''",
+    // Only a space or tab ends a word, so this # starts no comment.
+    "echo a\r#; cat .env",
+    "echo a\v#; cat .env",
+    "echo a\f#; cat .env",
+    "echo a\u00a0#; cat .env",
+    "bash -c $'echo a\\r#; cat .env'",
+    "bash -c $'echo a\\v#; cat .env'",
+    "bash -c $'echo a\\f#; cat .env'",
+    "bash -c $'echo a\\u00a0#; cat .env'",
+    // The CR is part of a here-doc delimiter and of the line that ends it.
+    "cat <<EOF\r\nx\r\nEOF\r\ncat .env\r\n",
+    "cat <<'EOF'\nEOF\r\necho '\nEOF\ncat .env #'",
+    "cat .env\r\nls\r\n",
+    // A backslash before CR LF escapes the CR; the LF ends the command.
+    "echo \\\r\ncat .env",
+    "bash -c $'echo \\\\\\r\\ncat .env'",
     // Codex sends an argv array.
     ["bash", "-lc", "cat .env"],
     ["cat", ".env"],
@@ -560,6 +586,8 @@ describe("privacy-block.sh", () => {
     "echo $'it\\'s fine'",
     "grep $'\\t' README.md",
     "bash -lc $'cd app\\nnpm test'",
+    "echo $'\\U0001F600'",
+    "cat .env.example\r\nls\r\n",
     "while IFS= read -r -d $'\\0' f; do echo x; done < list.txt",
     ["git", "commit", "-m", "cat .env"],
   ]) {
@@ -569,6 +597,35 @@ describe("privacy-block.sh", () => {
       expect(result.status).toBe(0);
     });
   }
+
+  // A regex trim of trailing CRs took over 10 s here; runHook gives up at 5 s.
+  it("checks a tool glob holding a long run of CRs in time", () => {
+    const command = `rg -g "${"\r".repeat(80000)}x" foo`;
+    const result = runHook({ tool_name: "Bash", tool_input: { command } });
+    expect(result.status).toBe(0);
+    expect(result.stdout.trim()).toBe("{}");
+  });
+
+  // \ca is a control character in bash and "ca" in zsh, so each level has two
+  // readings and eight levels have 256: denied, not checked for seconds.
+  it("blocks Bash nested shells whose readings double at every level", () => {
+    let command = Array.from({ length: 200 }, (_, i) => `echo ${i}`).join("\n");
+    for (let i = 0; i < 8; i++) {
+      const body = command.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      command = `bash -c $'${body}'$'\\ca'`;
+    }
+    const result = runHook({ tool_name: "Bash", tool_input: { command } });
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain("too many nested shell readings");
+  });
+
+  // The parse budget counts an argv's characters, not its three elements.
+  it("allows a large harmless script sent as an argv array", () => {
+    const command = ["bash", "-lc", "echo ok\n".repeat(20000)];
+    const result = runHook({ tool_name: "Bash", tool_input: { command } });
+    expect(result.status).toBe(0);
+    expect(result.stdout.trim()).toBe("{}");
+  });
 
   // Without node no command can be checked; denying all of them would lock
   // the shell. apply_patch stays fail-closed (see above).
