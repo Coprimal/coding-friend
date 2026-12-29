@@ -121,11 +121,9 @@ If IS_FLOW_QUESTION: add a plain-text ASCII diagram (box/arrow characters, no Me
 
 Dispatch `cf-writer` with the create or append spec from `references/ask-templates.md` (absolute `file_path`; append also updates `updated`).
 
-### Step 7: Index in CF Memory (MANDATORY)
+### Step 7: Index in CF Memory
 
-**This step is REQUIRED — do NOT skip it.**
-
-After the cf-writer agent completes and the file is saved, you MUST call the `memory_store` MCP tool to index the memory in the database. This is a separate action from writing the file — the cf-writer agent does NOT do this.
+After every save, once the file is written, index it with the `memory_store` MCP tool (`memory_update` for an existing memory), because the cf-writer agent only writes the file and does not index it; if the memory MCP tools are unavailable, tell the user that the memory was saved as a file only and is not indexed.
 
 **If creating a new memory** — call `memory_store` with:
 
@@ -144,8 +142,6 @@ After the cf-writer agent completes and the file is saved, you MUST call the `me
 - `content`: the updated full markdown content
 - `tags`: updated tags array (if changed)
 
-If the MCP tools are unavailable, log a warning to the user but do NOT fail silently — the user should know the memory was saved as a file but NOT indexed.
-
 ### Step 8: Confirm
 
 Show the user a 2-line summary:
@@ -157,9 +153,9 @@ Show the user a 2-line summary:
 
 - Delegate exploration to the cf-explorer agent — keep the main context lean
 - Stay lightweight — no multi-doc output
-- Always save to `{CF_DOCS_ROOT}/memory/` — saving is mandatory, not optional
+- Always save new answers to `{CF_DOCS_ROOT}/memory/`, so later sessions can recall them
 - Search existing memory files before creating new ones
-- NEVER overwrite existing content — only append
+- Never overwrite existing content — only append
 - Respect `.coding-friend/ignore` patterns
 - Use `language` config for answer language
 - Create directories as needed

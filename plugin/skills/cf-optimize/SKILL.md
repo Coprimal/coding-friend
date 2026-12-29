@@ -78,7 +78,7 @@ Assess whether the optimization target is **simple** (single file/function, clea
   > 3. Are there existing benchmarks, caching layers, or performance-related code?
   > 4. What dependencies (DB queries, API calls, I/O) are in the critical path?
 
-  **Note:** cf-explorer already checks memory internally — do NOT call `memory_search` separately when using cf-explorer.
+  **Note:** cf-explorer already checks memory internally, so do not call `memory_search` separately when using cf-explorer.
 
 Memory and explorer results are **hints** — always verify against actual code and measurements.
 
@@ -101,7 +101,7 @@ Memory and explorer results are **hints** — always verify against actual code 
 ### Step 5: Analyze Bottlenecks
 
 1. Profile the code path (add timing, use profiler if available)
-2. Identify the actual bottleneck — do NOT guess:
+2. Identify the actual bottleneck from the profile, not from a guess:
    - Where is time spent?
    - What allocations are excessive?
    - What operations are redundant?
@@ -115,11 +115,11 @@ Memory and explorer results are **hints** — always verify against actual code 
    - **Expected improvement:** rough estimate
    - **Risk:** what could break
 3. Present the plan to the user and **wait for confirmation** before proceeding
-4. Do NOT optimize multiple things at once — one change at a time
+4. Make one change at a time, so the after measurement shows what that change did
 
 ### Step 7: Implement (via cf-implementer agent)
 
-Dispatch `cf-implementer` to implement the optimization test-first.
+Dispatch `cf-implementer` to implement the optimization. It implements directly by default. Only when the user passed `--add-tests` (alias `--tdd`) and no tests cover the target, replace requirement 2 with "No tests cover the target. The user asked for tests, so your direct-mode rule against new tests does not apply here: first write tests that pin the current behavior and pass, then change the code; they must still pass afterwards. List them in the report." Keep the flag itself out of the prompt, because cf-implementer then switches to failing-test-first, which does not fit a test of behavior that already exists.
 
 **Prompt template:**
 
@@ -135,7 +135,7 @@ Dispatch `cf-implementer` to implement the optimization test-first.
 > Requirements:
 >
 > 1. If tests exist for the target code, verify they pass before changing anything
-> 2. If no tests exist, write tests first that verify current behavior
+> 2. If no tests exist, say so in the report and state how you checked that the behavior is unchanged
 > 3. Implement the optimization — one change at a time
 > 4. Run all tests — no regressions allowed
 > 5. Report: what was changed, test results, any concerns
@@ -144,7 +144,7 @@ Review the cf-implementer's report. If tests failed or the agent reported concer
 
 #### Capturing out-of-scope side-effects
 
-While optimizing, if you notice a problem **unrelated to the performance target** that is non-trivial (fixing it inline would muddy the before/after measurement or expand scope), do NOT fix it now. Record it for later, then continue:
+While optimizing, if you notice a problem **unrelated to the performance target** that is non-trivial (fixing it inline would muddy the before/after measurement or expand scope), do not fix it now. Record it for later, then continue:
 
 ```bash
 bash "${CLAUDE_PLUGIN_ROOT}/lib/capture-later.sh" \
@@ -187,7 +187,7 @@ Load `/cf-review` now. Do not ask first.
 
 ## Rules
 
-- ALWAYS measure before AND after — no "it should be faster" claims
+- Measure before and after every optimization, because "it should be faster" is not a result
 - One optimization at a time — never batch multiple changes
 - Tests must pass throughout — run existing tests after every change
 - Get user confirmation before implementing (Step 6)
@@ -202,7 +202,7 @@ Load `/cf-review` now. Do not ask first.
 | `hyperfine`               | General    | `brew install hyperfine` / `cargo install hyperfine` | Precise CLI benchmarking with warmup and statistical analysis |
 | `clinic`                  | Node.js    | `npm i -g clinic`                                    | Flamegraphs, I/O profiling, bubbleprof                        |
 | `0x`                      | Node.js    | `npm i -g 0x`                                        | Lightweight flamegraph generation                             |
-| `lighthouse`              | Web        | `npm i -g lighthouse`                                | Web performance audit (LCP, FID, CLS)                         |
+| `lighthouse`              | Web        | `npm i -g lighthouse`                                | Web performance audit (LCP, CLS)                              |
 | `perf`                    | Linux      | System package                                       | CPU counters, cache misses, syscall profiling                 |
 | `webpack-bundle-analyzer` | JS bundles | `npm i -D webpack-bundle-analyzer`                   | Bundle size visualization                                     |
 

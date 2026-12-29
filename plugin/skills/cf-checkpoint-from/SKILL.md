@@ -23,10 +23,10 @@ Argument: **$ARGUMENTS**
 
 Load a saved checkpoint into the current (fresh) conversation as working context — goal, state, decisions, next steps — then continue the task. This is the counterpart to `/cf-checkpoint`, which captures that context; this skill only reads and restores it, it never creates or edits a checkpoint file.
 
-**IMPORTANT — path resolution:**
+**Path resolution:**
 
 - Use `MAIN_REPO_ROOT` from the SessionStart bootstrap context (injected via session-init.sh). If absent, fall back to running `pwd` for `$CWD` and use `$CWD` as `MAIN_REPO_ROOT`.
-- Read config from `CF_CONFIG_FILE` (= `$MAIN_REPO_ROOT/.coding-friend/config.json`) — do NOT search sub-folders.
+- Read config from `CF_CONFIG_FILE` (= `$MAIN_REPO_ROOT/.coding-friend/config.json`) — do not search sub-folders.
 - Use `CF_DOCS_ROOT` as the docs base dir (= `$MAIN_REPO_ROOT/{docsDir}` where `docsDir` comes from config, default `docs`).
 - Checkpoints live under `{CF_DOCS_ROOT}/context/checkpoints/`.
 - Always resolve paths as **absolute paths** — never relative, they may resolve incorrectly when the working directory contains nested git repos.
@@ -54,10 +54,10 @@ Split `$ARGUMENTS` into three parts:
 Resolve the slug from Step 1:
 
 1. **Full path given** → resolve it to its canonical absolute path (resolving any `..` segments or symlinks). Verify that canonical path's parent directory is exactly `{CF_DOCS_ROOT}/context/checkpoints/`; if it resolves anywhere else, report an error ("Checkpoint files must live under `{CF_DOCS_ROOT}/context/checkpoints/` — refusing to read a path outside that directory.") and stop.
-2. **Bare `<slug>` given** → first reject the slug outright if it contains `/`, `\`, or `..` (report: "Invalid checkpoint name — slugs cannot contain path separators or `..`." and stop). This must happen BEFORE constructing any candidate path, since candidates are built by directly interpolating `<slug>`. Then resolve in order, using the first that exists:
+2. **Bare `<slug>` given** → first reject the slug outright if it contains `/`, `\`, or `..` (report: "Invalid checkpoint name — slugs cannot contain path separators or `..`." and stop). This must happen before constructing any candidate path, since candidates are built by directly interpolating `<slug>`. Then resolve in order, using the first that exists:
    1. `{CF_DOCS_ROOT}/context/checkpoints/<slug>.md` (exact match, including a `YYYY-MM-DD-` prefix if typed in full)
    2. Glob `{CF_DOCS_ROOT}/context/checkpoints/*<slug>*.md` (handles a bare slug typed without its date prefix). If exactly one file matches → use it.
-3. **No slug, no match, or multiple matches** → do NOT guess.
+3. **No slug, no match, or multiple matches** → do not guess.
    - If the checkpoints directory is empty or missing: "No checkpoints found in `{CF_DOCS_ROOT}/context/checkpoints/` — nothing to resume from. Run `/cf-checkpoint` first to create one." and stop.
    - Otherwise list the available checkpoints (file name, `topic` and `updated` from frontmatter) and ask which one to load.
 
@@ -76,7 +76,7 @@ If `--recap` was passed, print a SHORT summary of the loaded context before cont
 - **Key Decisions** — decisions already made
 - **Next Steps** — recorded next steps
 
-If `--recap` was NOT passed, skip this — do not print a summary.
+If `--recap` was not passed, skip this — do not print a summary.
 
 ### Step 5: Continue
 

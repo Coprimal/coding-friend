@@ -57,15 +57,15 @@ The **task description** handed to the routed skill = the `problem` field (if pr
 
 `> Reference: slug=<slug> · source=<source> · conversation_id=<id>`
 
-**Do NOT** claim to reopen or restore context from the `.jsonl` session behind `conversation_id` — surface it as a human-readable pointer only.
+Do not claim to reopen or restore context from the `.jsonl` session behind `conversation_id` — surface it as a human-readable pointer only.
 
 ### Step 5: Run the routed workflow
 
 Load the chosen skill (`/cf-fix` or `/cf-plan`) with the Step 4 task description and run it to completion. Because a loaded skill continues in the **same agent**, control returns here afterward.
 
-### Step 6: Remove the file — ONLY on verified completion
+### Step 6: Remove the file — only on verified completion
 
-- **Concrete completion signal:** the routed skill reached its own verified-DONE state — `/cf-fix` passing the `cf-verification` gate (tests/verify pass), or `/cf-plan` finishing all phases and verified. **Any** other outcome (failed, blocked, user aborted mid-way) → **KEEP the file, do NOT remove**, and print `> Item kept in docs/later/ (not completed).`
+- **Concrete completion signal:** the routed skill reached its own verified-DONE state — `/cf-fix` passing the `cf-verification` gate (tests/verify pass), or `/cf-plan` finishing all phases and verified. **Any** other outcome (failed, blocked, user aborted mid-way) → **KEEP the file**, because it is the only record of the task, and print `> Item kept in docs/later/ (not completed).`
 - **Deletion guard (required):** before removing, resolve the file path and verify it is **inside** `$CF_DOCS_ROOT/later/`. Reject any name containing `/`, `\`, or `..` (mirrors the `cf-plan-resume` path-traversal guard). Only delete when the path passes this check.
 - On successful removal → print `> ✅ Resolved and removed: <title>`.
 

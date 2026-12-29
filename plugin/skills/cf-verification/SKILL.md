@@ -26,15 +26,13 @@ If the block above printed anything, apply only the `## Before`, `## Rules`, and
 
 ## The Gate
 
-**No completion claims without fresh verification evidence.**
-
-Claiming work is complete without verification is dishonesty, not efficiency.
+**No completion claims without fresh verification evidence.** Before you say work is done, state what you ran, what the result was, and what you did not check.
 
 ## When to Auto-Invoke
 
 Auto-invoke this skill after tasks that **produce or modify code** (implementation, bug fixes, refactoring).
 
-Do NOT auto-invoke after **analysis-only skills** that don't change code:
+Do not auto-invoke it after **analysis-only skills**, because they don't change code:
 
 - `/cf-review` — code review is analysis, not implementation
 - `/cf-plan` — planning doesn't produce code
@@ -43,7 +41,7 @@ Do NOT auto-invoke after **analysis-only skills** that don't change code:
 
 ## Checklist
 
-Before claiming ANY task is done:
+Before claiming any task is done:
 
 1. **Run tests** — Execute the test suite. Read the output. All tests must pass.
 2. **Run the build** — If applicable, build the project. No errors.

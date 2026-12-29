@@ -25,10 +25,10 @@ After a coding session, key knowledge gets lost — logic flows, conventions, de
 
 Output goes to `{docsDir}/memory/` (default: `docs/memory/`). Check `.coding-friend/config.json` for custom `docsDir` if it exists.
 
-**IMPORTANT — path resolution:**
+**Path resolution:**
 
 - Use `MAIN_REPO_ROOT` from the SessionStart bootstrap context (injected via session-init.sh). If absent, fall back to running `pwd` for `$CWD` and use `$CWD` as `MAIN_REPO_ROOT`.
-- Read config from `CF_CONFIG_FILE` (= `$MAIN_REPO_ROOT/.coding-friend/config.json`) — do NOT search sub-folders
+- Read config from `CF_CONFIG_FILE` (= `$MAIN_REPO_ROOT/.coding-friend/config.json`) — do not search sub-folders
 - Use `CF_DOCS_ROOT` as the docs base dir (= `$MAIN_REPO_ROOT/{docsDir}` where `docsDir` comes from config, default `docs`)
 - Always resolve `file_path` as an **absolute path**: `{CF_DOCS_ROOT}/memory/{category}/{name}.md`
 - Never use relative paths in write specs — they may resolve incorrectly when the working directory contains nested git repos
@@ -152,15 +152,13 @@ existing_file_action: append
 - Good: `"Config management via .coding-friend/config.json with local/global override"` — specific, grep-friendly
 - Bad: `"How we manage config"` — too vague, won't match grep queries
 - `tags`: 3-5 relevant keywords as array
-- When `task: update`, update the `updated` date in the existing frontmatter. Do NOT change `created`.
+- When `task: update`, update the `updated` date in the existing frontmatter. Do not change `created`.
 
 Dispatch `cf-writer` or `cf-writer-deep` (per Step 3) with the complete write spec as the prompt.
 
-### Step 5: Index in CF Memory (MANDATORY)
+### Step 5: Index in CF Memory
 
-**This step is REQUIRED — do NOT skip it.**
-
-After the cf-writer agent completes and the markdown file is saved, you MUST call the `memory_store` MCP tool to index the memory in the database. This is a separate action from writing the file — the cf-writer agent does NOT do this.
+After every save, once the file is written, index it with the `memory_store` MCP tool (`memory_update` for an existing memory), because the writer agent only writes the file and does not index it; if the memory MCP tools are unavailable, tell the user that the memory was saved as a file only and is not indexed.
 
 **If creating a new memory** — call `memory_store` with:
 
@@ -191,8 +189,6 @@ Convention memories (`type: preference`) are **always** synced to the project's 
 - `features/auth-flow` describing how auth works → do NOT sync (unless it contains rules to follow)
 
 **Rule of thumb:** If the knowledge is prescriptive ("always do X", "never do Y", "use X pattern") and applies project-wide, sync it. If it's descriptive (how something works, what happened), don't.
-
-If the MCP tools are unavailable, log a warning to the user but do NOT fail silently — the user should know the memory was saved as a file but NOT indexed.
 
 ### Step 6: Confirm
 

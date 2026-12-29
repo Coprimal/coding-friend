@@ -43,7 +43,7 @@ Before proceeding, assess context budget:
 
 ### Step 1: Warn and Confirm
 
-**This step is mandatory — do NOT skip.**
+Run this step before every scan: a scan uses many tokens, so the user agrees to the cost before it starts.
 
 Tell the user:
 
@@ -88,23 +88,23 @@ Read the detected files (top-level only, not nested). Extract:
 
 **2c. Build project profile:**
 
-Summarize findings as a short "project profile" (keep in your working memory, do not write a file). Example:
+Summarize findings as a short "project profile" (keep in your working memory, do not write a file) with these fields:
 
 ```
-Language: TypeScript
-Framework: Next.js 14 (App Router)
-Package manager: pnpm
-Structure: monorepo (3 packages)
-Tests: Vitest + Playwright
-CI: GitHub Actions
-Key dirs: src/app/, src/components/, src/lib/, packages/
+Language: <primary language(s)>
+Framework: <framework(s), with the version the project declares>
+Package manager: <name>
+Structure: <single project, or monorepo with its package count>
+Tests: <test framework(s)>
+CI: <CI/CD system>
+Key dirs: <key directories>
 ```
 
 ### Step 3: Deep Scan (Phase 2 — cf-explorer)
 
 **Goal:** Send 2-4 **targeted** cf-explorer calls based on the project profile. Each call has a focused scope.
 
-**IMPORTANT:**
+For these calls:
 
 - Include the project profile from Step 2 in every explorer prompt
 - Include `$ARGUMENTS` (user's project description) if provided
@@ -201,7 +201,7 @@ Write spec (same format as /cf-remember) and frontmatter rules: `references/scan
 
 **4d. Index via MCP:**
 
-After each cf-writer saves a file, call `memory_store` (for new) or `memory_update` (for existing) to index in SQLite:
+After each file is written, index it with `memory_store` (for new) or `memory_update` (for existing), because the writer agents only write the file and do not index it; if the memory MCP tools are unavailable, report "files only" in the Step 5 summary.
 
 - For `memory_store`: pass `title`, `description`, `type`, `tags`, `content`, `importance`: 3, `source`: "scan", `index_only`: true
 - For `memory_update`: pass `id` (e.g. "features/auth-module"), `content` (full markdown body), `tags` (merged array if changed)
@@ -212,7 +212,7 @@ Print the summary table from `references/scan-templates.md`, then suggest `/cf-s
 
 ## Rules
 
-- **Always warn about token cost** before starting (Step 1 is mandatory)
+- **Always warn about token cost** and get the user's confirmation before starting (Step 1)
 - **Cap at 15 memories** — merge related topics rather than creating many small memories
 - **Breadth over depth** — cover all major areas rather than going deep on one
 - **State machines for features** — describe features as state machines where applicable

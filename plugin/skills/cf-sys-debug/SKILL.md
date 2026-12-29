@@ -31,21 +31,11 @@ If the block above printed anything, apply only the `## Before`, `## Rules`, and
 
 Name a specific file, function, and line. Vague labels are not testable. If you cannot be that specific, you do not have a hypothesis yet.
 
-**Same symptom after a fix = hard stop.** Recurrence or "let me just try this" means the hypothesis is unfinished. Re-read the execution path from scratch before touching code again.
+**Same symptom after a fix = hard stop.** Recurrence, "let me just try this" or "probably the same issue as before" means the hypothesis is unfinished. Re-read the execution path from scratch before touching code again.
 
 **After 3 failed hypotheses, stop.** Use the Handoff Format below. Ask how to proceed.
 
-## Rationalization Watch
-
-Stop and re-examine when these surface:
-
-| Thought                             | Rule                                                                |
-| ----------------------------------- | ------------------------------------------------------------------- |
-| "I'll just try this one thing"      | Write the hypothesis first                                          |
-| "I'm confident it's X"              | Confidence is not evidence — instrument it                          |
-| "Probably the same issue as before" | Re-read the execution path from scratch                             |
-| "It works on my machine"            | Environment difference IS the bug — enumerate every env difference  |
-| "One more restart should fix it"    | Read the last error verbatim. Max two restarts without new evidence |
+Before you act on a hunch, write the hypothesis and instrument it, because confidence is not evidence; when it works on one machine and fails on another, the environment difference is the bug, so enumerate every difference. Before a restart, read the last error verbatim, and restart at most twice without new evidence, because repeating it tells you nothing about the cause.
 
 ## Progress Signals
 
@@ -58,7 +48,7 @@ Diagnosis is moving when:
 
 Do not claim progress without observable evidence matching at least one signal.
 
-## 4-Phase Process + Documentation
+## Five-Phase Process
 
 ### Phase 1: Root Cause Investigation
 
@@ -176,9 +166,9 @@ Existing bug files without a date prefix stay as-is — do not rename.
 
 **Frontmatter:** `description` is a factual grep summary (not "Hard bug fixed"). `tags`: error type, module, root-cause category.
 
-### Index in CF Memory (MANDATORY)
+### Index in CF Memory
 
-**Required — do not skip.** After cf-writer saves the file, call `memory_store` yourself (the writer does not):
+After cf-writer saves the bug doc, always call `memory_store` yourself, because the writer does not index it and later recall would miss it:
 
 - `title` / `description` / `tags` from frontmatter
 - `type`: `episode`

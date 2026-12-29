@@ -34,7 +34,7 @@ If the block above printed anything, apply only the `## Before`, `## Rules`, and
 ### Step 2: Verify the Problem Exists
 
 1. Run the failing test or command; capture exact output
-2. If you **cannot reproduce**, tell the user and ask for context — do NOT guess
+2. If you **cannot reproduce**, tell the user and ask for context instead of guessing, because a fix for a bug you have not seen cannot be verified
 3. No test AND `--add-tests` (alias `--tdd`) → write one that fails. Else reproduce via existing tests or by running the code.
 
 ### Step 3: Recall Past Bugs + Explore Relevant Code
@@ -73,14 +73,7 @@ Using explorer findings:
 
    Name file, function, and line. Vague labels are not a hypothesis.
 
-4. **Rationalization Watch** — stop and re-examine if any appear:
-
-   | Thought                             | Rule                                                                |
-   | ----------------------------------- | ------------------------------------------------------------------- |
-   | "I'll just try this one thing"      | Write the hypothesis first                                          |
-   | "Probably the same issue as before" | Re-read the execution path from scratch                             |
-   | "One more restart should fix it"    | Read the last error verbatim. Max two restarts without new evidence |
-   | "I'm confident it's X"              | Confidence is not evidence — instrument it                          |
+4. Before you try something on a hunch, or because it is "probably the same issue as before", write the hypothesis, re-read the execution path from scratch and instrument it, because confidence is not evidence. Before a restart, read the last error verbatim, and restart at most twice without new evidence, because repeating it tells you nothing about the cause.
 
 ### Step 5: Confirm Approach
 
@@ -109,11 +102,13 @@ Dispatch `cf-implementer`. Pass the Step 3b context file.
 >
 > Requirements:
 >
-> 1. `--add-tests` and no regression test → first write a test that fails on the pre-fix code for the intended reason (see `${CLAUDE_PLUGIN_ROOT}/lib/protocols/test-scope.md`). Else fix directly.
+> 1. Fix directly and run the existing tests.
 > 2. Fix the root cause, not the symptom. No try/catch to suppress errors.
 > 3. One fix at a time
 > 4. Full test suite — no regressions
 > 5. Report: what was fixed, tests written, full test output
+
+**Regression test first:** only when the user passed `--add-tests` (alias `--tdd`) and no regression test exists, add the text `--add-tests` to the prompt and replace requirement 1 with "First write a test that fails on the pre-fix code for the intended reason (see `${CLAUDE_PLUGIN_ROOT}/lib/protocols/test-scope.md`), then fix." Leave the flag out of the prompt otherwise, because cf-implementer switches to TDD whenever its prompt contains it.
 
 **Out-of-scope side-effects:** if you notice a non-trivial problem **unrelated to this bug**, do not fix it inline. Record it, then continue:
 
@@ -179,9 +174,9 @@ Existing bug files without a date prefix stay as-is — do not rename.
 
 **Frontmatter:** `description` is a factual grep summary (not "Fixed a bug"). `tags`: error type, module, root-cause category.
 
-### Step 8b: Index in CF Memory (MANDATORY)
+### Step 8b: Index in CF Memory
 
-**Required — do not skip.** After cf-writer saves the file, call `memory_store` yourself (the writer does not):
+Whenever Step 8 wrote a bug doc, call `memory_store` yourself after cf-writer saves the file, because the writer does not index it and later recall would miss it:
 
 - `title` / `description` / `tags` from frontmatter
 - `type`: `episode`
@@ -234,7 +229,7 @@ After **3 failed fixes**:
 
 1. Stop
 2. Load `cf-sys-debug`
-3. Follow its 4-phase process
+3. Follow its five phases
 
 ## Quick Checks
 

@@ -25,10 +25,10 @@ When you return to a project after being away (vacation, sick leave, context swi
 
 Output goes to `{docsDir}/warm/` (default: `docs/warm/`). Check `.coding-friend/config.json` for custom `docsDir` if it exists.
 
-**IMPORTANT — path resolution:**
+**Path resolution:**
 
 - Use `MAIN_REPO_ROOT` from the SessionStart bootstrap context (injected via session-init.sh). If absent, fall back to running `pwd` for `$CWD` and use `$CWD` as `MAIN_REPO_ROOT`.
-- Read config from `CF_CONFIG_FILE` (= `$MAIN_REPO_ROOT/.coding-friend/config.json`) — do NOT search sub-folders
+- Read config from `CF_CONFIG_FILE` (= `$MAIN_REPO_ROOT/.coding-friend/config.json`) — do not search sub-folders
 - Use `CF_DOCS_ROOT` as the docs base dir (= `$MAIN_REPO_ROOT/{docsDir}` where `docsDir` comes from config, default `docs`)
 - Always resolve `file_path` as an **absolute path**: `{CF_DOCS_ROOT}/warm/YYYY-MM-DD-{name}.md`
 - Never use relative paths in write specs — they may resolve incorrectly when the working directory contains nested git repos
@@ -45,7 +45,7 @@ If the block above printed anything, apply only the `## Before`, `## Rules`, and
 
 ### Step 1: Validate & Configure
 
-1. **Check git repo** — run `git rev-parse --is-inside-work-tree`. If it fails, tell the user: "This directory is not a git repository. `/cf-warm` only works inside git repos." and **STOP**.
+1. **Check git repo** — run `git rev-parse --is-inside-work-tree`. If it fails, tell the user: "This directory is not a git repository. `/cf-warm` only works inside git repos." and stop.
 
 2. **Read config** — check `CF_CONFIG_FILE` (= `$MAIN_REPO_ROOT/.coding-friend/config.json`) for:
    - `docsDir` (default: `docs`)
@@ -95,7 +95,7 @@ If the user's name matches zero commits, display a helpful error:
 
 > No commits found for author "$USER_NAME". Check `git config user.name` or use `--user "Exact Name"` to specify the correct author.
 
-**STOP** if zero commits found for the user.
+Then stop: with zero commits for the user there is no cutoff date to report from.
 
 ### Step 4: Gather Commit Data
 
@@ -105,7 +105,7 @@ If the user's name matches zero commits, display a helpful error:
 git log --author="$USER_NAME" -n $N_COMMITS --format="---commit---%nHash: %h%nDate: %ad%nSubject: %s%n%b" --date=short
 ```
 
-This gives commit hash, date, subject line, and body (description). **Do NOT fetch diffs** — only use messages and descriptions.
+This gives commit hash, date, subject line, and body (description). Do not fetch diffs — only use messages and descriptions.
 
 **4b. Other commits** — fetch all commits since the user's cutoff date, then filter out the user:
 
@@ -123,7 +123,7 @@ For each of the user's commits, write a brief 1-2 sentence summary based on the 
 
 **5b. Cluster other commits by topic/area:**
 
-Read through all other commit messages and group them into logical topics. Use the commit subjects and descriptions to infer the topic — **do NOT look at diffs** unless a commit message is too vague to classify.
+Read through all other commit messages and group them into logical topics. Use the commit subjects and descriptions to infer the topic — do not look at diffs unless a commit message is too vague to classify.
 
 Typical topic groups:
 
@@ -223,7 +223,7 @@ After the report is written, call `memory_store` MCP tool to index it:
 - `source`: "conversation"
 - `index_only`: true
 
-If MCP tools are unavailable, log a warning but do NOT fail — the file was already written.
+If the memory MCP tools are unavailable, warn the user that the report was saved as a file only and carry on — the file was already written.
 
 Show the user a 2-line summary:
 
@@ -248,7 +248,7 @@ Examples:
 ## Rules
 
 - **Git only** — this skill requires a git repository. Stop immediately if not in one.
-- **Messages only** — use commit messages and descriptions, NOT diffs. Only inspect actual changes if a commit message is too vague to understand.
+- **Messages only** — use commit messages and descriptions, not diffs. Only inspect actual changes if a commit message is too vague to understand.
 - **Dry run first** — always count commits before fetching to warn about volume.
 - **Safety cap** — maximum 200 "other" commits. If more exist, take the most recent 200 and note the truncation.
 - **Respect language** — write the report in the configured `language` setting.

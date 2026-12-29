@@ -139,7 +139,7 @@ Display the review with verification verdicts. If **multiple reviewers** submitt
 
 ### 📊 Combined Verification Summary
 - Confirmed: N | Questionable: N | Dismissed: N | Stale: N
-- Cross-reviewer agreement: note any issues flagged by multiple reviewers (higher confidence)
+- Cross-reviewer agreement: note which issues several reviewers flagged (agreement does not raise confidence)
 ```
 
 **Single reviewer format** (same as before):

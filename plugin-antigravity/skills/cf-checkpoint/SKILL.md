@@ -22,10 +22,10 @@ Capture the current conversation's context up to now — goal, current state, ke
 - Unlike `/compact`: `/compact` condenses context to keep working in the **same** conversation. `/cf-checkpoint` writes an external file meant to seed a **different**, later conversation (e.g. `/cf-checkpoint-from` in a fresh session).
 - Unlike `/cf-remember`: `/cf-remember` extracts durable, project-wide facts/conventions/decisions into `docs/memory/` for long-term AI recall across all future work. `/cf-checkpoint` is a transient, single-conversation resume snapshot — it captures "where we left off," not general project knowledge.
 
-**IMPORTANT — path resolution:**
+**Path resolution:**
 
 - Use `MAIN_REPO_ROOT` from the SessionStart bootstrap context (injected via session-init.sh). If absent, fall back to running `pwd` for `$CWD` and use `$CWD` as `MAIN_REPO_ROOT`.
-- Read config from `CF_CONFIG_FILE` (= `$MAIN_REPO_ROOT/.coding-friend/config.json`) — do NOT search sub-folders.
+- Read config from `CF_CONFIG_FILE` (= `$MAIN_REPO_ROOT/.coding-friend/config.json`) — do not search sub-folders.
 - Use `CF_DOCS_ROOT` as the docs base dir (= `$MAIN_REPO_ROOT/{docsDir}` where `docsDir` comes from config, default `docs`).
 - Checkpoint directory: `{CF_DOCS_ROOT}/context/checkpoints/` — create it if missing.
 - Always resolve `file_path` as an **absolute path**. Never use relative paths — they may resolve incorrectly when the working directory contains nested git repos.
@@ -48,7 +48,7 @@ Then decide **create vs update** by matching `$ARGUMENTS` against existing files
 
 - **No argument** → CREATE. Auto-derive a short kebab-case slug from the conversation's main topic.
 - **Argument matches exactly one existing checkpoint** — an exact `<slug>.md` filename match, or a glob `{CF_DOCS_ROOT}/context/checkpoints/*<arg>*.md` returning exactly one file → UPDATE that file.
-- **Argument matches two or more existing checkpoints** → do NOT guess. List the matches (name + topic if readable) and ask which one to update, or whether to create a new one instead.
+- **Argument matches two or more existing checkpoints** → do not guess, because an update rewrites the file. List the matches (name + topic if readable) and ask which one to update, or whether to create a new one instead.
 - **Argument matches no existing checkpoint** → CREATE. Use the argument as the slug if it looks slug-like (`^[a-z0-9-]+$`, optional `YYYY-MM-DD-` prefix), otherwise treat it as a focus hint and auto-derive the slug.
 
 New checkpoint filename: `YYYY-MM-DD-<slug>.md`.
